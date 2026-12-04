@@ -1,4 +1,19 @@
-# Existing UI ↔ engine contract
+# UI ↔ engine contract
+
+## Integration update, 4 December 2026
+
+The React interface in `src/Tool.tsx` is now the active UI. The detailed sections below record the original imperative UI handoff; their engine types, legal rules, data schemas and geometry conventions still apply. References below to `src/main.ts`, its DOM helpers and its stale-error behavior are **historical**. The build entry is `src/main.tsx`; `src/main.ts` remains in the repo but is not loaded.
+
+| Active call | Exact input and result | Cadence / failure |
+|---|---|---|
+| `calculate(input, revision)`, `src/api.ts` | `(PlotInput, number) => Promise<GeometryResult>`. Wraps `geometry.worker.ts` and maps worker errors to `Error(message)`. Transport revisions are unique; result revision matches caller revision. | UI debounces 70 ms. No cancellation of worker work; older replies are ignored. On error, React clears prior result and map volume. |
+| `loadSiteData()`, `src/ariMap.ts` | `() => Promise<SiteData>`; fetches four static `/data/*.geojson` snapshots in parallel. `SiteData` has `buildings`, `roads`, `zones`, `plots`, each a `Collection`. | Called once on Tool mount. HTTP failure rejects with a named snapshot error. |
+| `inputFromFeature(feature,zones)`, `src/ariMap.ts` | `(Feature,Collection) => PlotInput`; strips the GeoJSON ring's closing vertex and selects official zone `OBJECTID 330`. | Called on saved-plot selection. Missing zone throws. |
+| `AriMap`, `src/ariMap.ts` | `new AriMap(container:HTMLElement,data:SiteData,onEdit:(PlotInput)=>void)`. UI calls `setInput(PlotInput,fit?:boolean)`, `updateInput(PlotInput)`, `setResult(GeometryResult|undefined)`, `setView(0|1|2)`, `setMode('normal'|'draw'|'edges')`, `fitPlot()`, `destroy()`; all return `void`. Map clicks and marker drags return edited `PlotInput` through `onEdit`. | Marker positions/sketch update during drag, then 70 ms worker recompute. Drawing waits for Finish; edge pick toggles nearest plot segment within 25 projected metres. Map result clearing does not call `EnvelopeLayer.setGeometry` with an empty plot. |
+
+React shows the worker's `Check.status` without treating a returned design as legal approval. The map exposes three views: combined allowed volume, Concept A and Concept B. It does not expose individual FAR/OSR/setback/height-plane layer toggles, a machine-readable rules object, or per-floor plates. The four building-height provenance classes are visible in the map legend. The site uses an inline MapLibre style and local snapshots; no runtime tile API.
+
+The included ZIP's duplicate `src/types.ts` and `src/api.ts` were mocks. The real engine types in this repo were kept, and the active `src/api.ts` was replaced with the worker wrapper above.
 
 This records the code as it exists on 4 December 2026. It is an integration contract, not a new API design or a legal certificate. `contract.ts` re-exports the **actual** public types from `src/geo.ts` and `src/types.ts`; it introduces no parallel schema. The UI currently owns the worker, static-data loading, drawing state and rendering. There is no HTTP calculation endpoint.
 

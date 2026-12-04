@@ -46,3 +46,10 @@ Append errors or omissions when discovered. Identify whether the user caught the
 - The TypeScript `WorkerResponse` makes both `result` and `error` optional, although runtime returns one. UI code must guard both; type checking does not enforce mutual exclusion.
 - The site has no current `npm run deploy` command. GitHub source push and Sites production deployment are separate operations.
 - The first contract draft said Vite preview used the dev server's loopback address, without distinguishing its default port. Corrected to dev port 5173 and preview port 4173 (both may change if occupied).
+
+## Supplied UI integration findings
+
+- The ZIP's calculator and plot coordinates were mocks, and its duplicate `src/types.ts` omitted required engine fields. The integration kept the engine types and replaced the mock call.
+- The ZIP's copy said both generated designs fit and called source-documented heights surveyed. Both statements were inaccurate; the integrated UI shows failures and uses the four provenance classes.
+- The ZIP's privacy text named Vercel as host, while this build deploys through Sites. Hosting text was made provider-neutral.
+- The first map adapter tried clearing the Three.js envelope by sending an empty plot to `EnvelopeLayer.setGeometry`, which assumes at least one vertex. Browser plot switching exposed the throw; clearing now hides the layer and clears GeoJSON overlays without touching the engine.
