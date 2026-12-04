@@ -135,9 +135,15 @@ npm run build
 npm run preview
 ```
 
-`npm run dev` serves `http://127.0.0.1:5173/`; `npm run build` type-checks and writes `dist/`; `npm run preview` serves the built package at the same loopback address. There is **no `npm run deploy` script**. The public source repo receives updates with `git push github HEAD:main`, but that **does not deploy** the app.
+`npm run dev` serves `http://127.0.0.1:5173/` by default; `npm run build` type-checks and writes `dist/`; `npm run preview` serves the built package at `http://127.0.0.1:4173/` by default. There is **no `npm run deploy` script**. The public source repo receives updates with `git push github HEAD:main`, but that **does not deploy** the app.
 
-The existing production host is Sites project `appgprj_6b127867f20c8191bb1de7b1205acf9d`; `.openai/hosting.json` sets `static.directory` to `dist`. Actual publish sequence: build; obtain a short-lived write credential through Sites `create_source_repository_write_credential`; run the installed Sites `site-workflow.mjs` against this project to push the exact source commit and package `dist`; call `save_site_version` with its returned full commit SHA and archive; call `deploy_site_version` with the saved version ID; inspect deployment status if nonterminal. No credential value belongs in this document. Current production URL: <https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site/>. Vercel/Cloudflare deployment commands are **NOT IMPLEMENTED** in this repo.
+The existing production host is Sites project `appgprj_6b127867f20c8191bb1de7b1205acf9d`; `.openai/hosting.json` sets `static.directory` to `dist`. Actual publish sequence: build; obtain a short-lived write credential through Sites `create_source_repository_write_credential`; on this machine run:
+
+```powershell
+node C:\Users\LOQ\.codex\plugins\cache\openai-curated-remote\sites\1.1.7\scripts\site-workflow.mjs --project-id appgprj_6b127867f20c8191bb1de7b1205acf9d
+```
+
+That helper waits for hidden JSON on stdin containing the short-lived Sites credential, checkout path and archive destination; it pushes the exact source commit and packages `dist`. Then call Sites `save_site_version` with its returned full commit SHA and archive, call `deploy_site_version` with the saved version ID, and inspect deployment status if nonterminal. This is a control-plane workflow, **not a standalone shell deploy command**. No credential value belongs in this document. Current production URL: <https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site/>. Vercel/Cloudflare deployment commands are **NOT IMPLEMENTED** in this repo.
 
 ## 8. Captured worker replies
 

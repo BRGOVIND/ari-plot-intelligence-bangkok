@@ -45,3 +45,4 @@ Append errors or omissions when discovered. Identify whether the user caught the
 - No road selection returns a successful result with no designs and a 2D setback footprint, not an error or a usable 3D height envelope. The UI must treat it as incomplete input.
 - The TypeScript `WorkerResponse` makes both `result` and `error` optional, although runtime returns one. UI code must guard both; type checking does not enforce mutual exclusion.
 - The site has no current `npm run deploy` command. GitHub source push and Sites production deployment are separate operations.
+- The first contract draft said Vite preview used the dev server's loopback address, without distinguishing its default port. Corrected to dev port 5173 and preview port 4173 (both may change if occupied).
