@@ -54,3 +54,4 @@ Append errors or omissions when discovered. Identify whether the user caught the
 - The ZIP's privacy text named Vercel as host, while this build deploys through Sites. Hosting text was made provider-neutral.
 - The first map adapter tried clearing the Three.js envelope by sending an empty plot to `EnvelopeLayer.setGeometry`, which assumes at least one vertex. Browser plot switching exposed the throw; clearing now hides the layer and clears GeoJSON overlays without touching the engine.
 - The first React deployment worked at the root URL but returned 404 when /tool or /legal was loaded directly. Vercel's rewrite file did not apply to Sites; the build now emits static entry copies for both routes.
+- The ZIP's Legal page attributed media to Pexels contributors and referred to a file-credit list, but the ZIP contains no such list. The site now labels media provenance as unverified instead of publishing an unsupported licence claim.
