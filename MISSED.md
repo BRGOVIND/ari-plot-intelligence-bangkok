@@ -25,10 +25,23 @@ Append errors or omissions when discovered. Identify whether the user caught the
 ## Outstanding omissions
 
 - Exhaustive amendment search and planning continuation chain remain incomplete.
-- Zoning FAR exclusions, parking exceptions/mixed-unit interpretation, current EIA amendments and surveyed road rights-of-way remain unresolved.
+- Zoning FAR exclusions, parking exceptions/mixed-unit interpretation and surveyed road rights-of-way remain unresolved. The 2568 EIA amendment was subsequently read: it replaces Annex 4 rows 20 and 27, not condominium row 31; exact EIA usable-area accounting remains unresolved.
 - The initial description of the 2556 plan missed a legally effective 2569 partial amendment. It does not change the Ari FAR/OSR figures, but the legal baseline is 2556 as amended, not untouched 2556.
 - The initial passing-site idea could have mistaken Noble Around Ari's approved FAR 8.34 for permission under the base FAR 8. ONEP says its approval used a water-retention bonus. New base-only concepts must stay at or below 8.
 - An initial single open-space ledger would have hidden that BMA planning guidance excludes surface parking and driveways from zoning OSR while the building-control open-space definition allows outdoor parking. The calculations need separate ledgers and visible interpretation status.
 - A primary developer annual report was subsequently checked for Noble Reform in Ari and confirms 22 storeys. The default plot, surveyed road width and most surrounding heights remain unresolved.
 - Overture Bangkok height/null coverage and BMA building-data redistribution rights remain unmeasured.
 - These are explicitly UNVERIFIED in RESEARCH.md. They must not quietly become implementation facts.
+
+## Contract audit: documented gaps in the existing build
+
+- The current implementation has no exported rules object or rule-level source/confidence fields. Rules are hard-coded in the worker and source clauses are only in `RESEARCH.md`; a UI cannot read them from a worker reply.
+- The road selector's displayed road name does not bind to an OSM road ID. The engine takes plot-edge indices and one assumed ROW width for all selected edges. Corner plots with different actual road widths cannot be represented faithfully.
+- The returned `envelope` is a 2D setback footprint. Its road-height roof is built privately in `EnvelopeLayer`, so the UI cannot toggle or inspect per-road height planes or per-edge setback geometry. FAR and OSR are scalar checks, not separate geometry layers.
+- A `Design` has a repeated footprint, total storey count and total area but no per-level floor plates, heights, above/below-ground area split or actual garage layout. The earlier planning language about clipped individual plates exceeds what is implemented.
+- A `Check` only exposes `label`, `status` and prose `detail`; no machine-readable actual value, limit, units, legal clause or confidence is returned. A rebuild must not assume those fields exist.
+- Existing site-data `Feature`/`Collection` types in `src/main.ts` are local and loose (`any` coordinates/properties). `contract.ts` can re-export the worker/geometry types exactly but cannot re-export a precise site-data type without changing existing source.
+- Worker validation errors update only the result-panel text in `src/main.ts`. Previous geometry, area stats and stored result remain. The old scene can therefore contradict the visible error after an invalid drag.
+- No road selection returns a successful result with no designs and a 2D setback footprint, not an error or a usable 3D height envelope. The UI must treat it as incomplete input.
+- The TypeScript `WorkerResponse` makes both `result` and `error` optional, although runtime returns one. UI code must guard both; type checking does not enforce mutual exclusion.
+- The site has no current `npm run deploy` command. GitHub source push and Sites production deployment are separate operations.
