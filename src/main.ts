@@ -72,6 +72,7 @@ function ringsIntersect(a: XY[], b: XY[]): boolean {
 function hideExistingSiteBuildings(): void {
   if (!buildings || !current || !map?.isStyleLoaded()) return;
   const ring = current.coordinates.map(toMetric);
+  if (ring.length) ring.push(ring[0]);
   const visible = buildings.features.filter(f => {
     if (f.geometry.type !== 'Polygon') return true;
     const buildingRing: XY[] = f.geometry.coordinates[0].map(toMetric);
@@ -154,7 +155,7 @@ function updateMode(): void {
 function updateTabs(): void {
   for (const [id, number] of [['envelopeTab', 0], ['designATab', 1], ['designBTab', 2]] as const)
     $(id).classList.toggle('active', view === number);
-  envelopeLayer.setVisible(view === 0);
+  envelopeLayer.setVisible(view === 0 && mode !== 'draw' && !!result);
   if (!result) return;
   const design = result.designs[view - 1];
   setData('design', design ? multiFeatures(design.footprint, 'design', { height: design.heightM }) : collection());
@@ -249,6 +250,8 @@ function bindControls(): void {
     } else {
       mode = 'draw'; current = { id: 'drawn', coordinates: [], roadEdges: [], roadWidthM: Number(($('roadWidth') as HTMLInputElement).value), largeUnitCount: ($('largeUnits') as HTMLInputElement).value === '' ? null : Number(($('largeUnits') as HTMLInputElement).value), sourceNote: 'User-drawn plot and selected road boundary have not been surveyed.', zonePolygons: zoneRings() };
       markers.forEach(m => m.remove()); markers = []; result = undefined; view = 0; updateTabs(); refreshPlotSource(); updateMode();
+      setData('envelope-footprint', collection()); setData('design', collection()); setData('buildings', buildings);
+      $('resultContent').innerHTML = '<div class="loading">Add at least three corners to study a new plot.</div>';
     }
   });
   $('edgeButton').addEventListener('click', () => { mode = mode === 'edges' ? 'normal' : 'edges'; updateMode(); });

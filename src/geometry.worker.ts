@@ -189,7 +189,7 @@ function calculate(revision: number, input: WorkerRequest['input']): GeometryRes
   const designs: Design[] = [];
   if (roadEdges.length && envelope.length) {
     const units = input.largeUnitCount === null ? null : Math.max(0, Math.floor(input.largeUnitCount));
-    const a = makeDesign('Courtyard / 10 floors', plot, envelope, roadEdges, width, areaM2, fraction, 0, 10, units);
+    const a = makeDesign('Broad block / 10 floors', plot, envelope, roadEdges, width, areaM2, fraction, 0, 10, units);
     const b = makeDesign('Slender tower / 18 floors', plot, envelope, roadEdges, width, areaM2, fraction, 2, 18, units);
     if (a) designs.push(a);
     if (b) designs.push(b);
