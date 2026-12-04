@@ -32,18 +32,18 @@ export function pointSegmentDistance(p: XY, a: XY, b: XY): number {
   return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
 }
 
+export function roadPlaneAt(p: XY, ring: Ring, index: number, widthM: number): number {
+  const orientation = ringArea(ring) >= 0 ? 1 : -1;
+  const a = ring[index], b = ring[index + 1];
+  if (!a || !b) return 0;
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const signed = orientation * (dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / Math.hypot(dx, dy);
+  return 2 * (widthM + signed);
+}
+
 export function roadHeightAt(p: XY, ring: Ring, roadEdges: number[], widthM: number): number {
   if (!roadEdges.length || widthM <= 0) return 0;
-  const orientation = ringArea(ring) >= 0 ? 1 : -1;
-  let limit = Infinity;
-  for (const index of roadEdges) {
-    const a = ring[index], b = ring[index + 1];
-    if (!a || !b) continue;
-    const dx = b[0] - a[0], dy = b[1] - a[1];
-    const signed = orientation * (dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / Math.hypot(dx, dy);
-    // Taking the minimum of affine planes keeps triangle interpolation conservative.
-    // A plane continued past a finite road edge may understate corner/concave allowances.
-    limit = Math.min(limit, 2 * (widthM + signed));
-  }
+  // Plane extension beyond a short road edge may understate corner allowances.
+  const limit = Math.min(...roadEdges.map(index => roadPlaneAt(p, ring, index, widthM)));
   return Number.isFinite(limit) ? Math.max(0, limit) : 0;
 }

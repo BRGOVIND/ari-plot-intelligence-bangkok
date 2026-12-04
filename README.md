@@ -11,6 +11,8 @@ npm run dev
 
 `npm run build` type-checks and packages the static site in `dist/`. The normal tool needs no map, geocoding or regulatory API at runtime. `/research.html` explains rules and assumptions. The full Thai source audit is in `RESEARCH.md`.
 
+`npm test` checks the metric polygon and road-height calculations against the saved passing and adversarial plots, including corner, narrow-soi, concave L, sliver collapse, zone-straddle and invalid self-crossing cases.
+
 ## Data
 
 - `research-evidence/` contains the dated source snapshots, reproducible fixture/data scripts and SHA-256 manifest.
