@@ -53,3 +53,4 @@ Append errors or omissions when discovered. Identify whether the user caught the
 - The ZIP's copy said both generated designs fit and called source-documented heights surveyed. Both statements were inaccurate; the integrated UI shows failures and uses the four provenance classes.
 - The ZIP's privacy text named Vercel as host, while this build deploys through Sites. Hosting text was made provider-neutral.
 - The first map adapter tried clearing the Three.js envelope by sending an empty plot to `EnvelopeLayer.setGeometry`, which assumes at least one vertex. Browser plot switching exposed the throw; clearing now hides the layer and clears GeoJSON overlays without touching the engine.
+- The first React deployment worked at the root URL but returned 404 when /tool or /legal was loaded directly. Vercel's rewrite file did not apply to Sites; the build now emits static entry copies for both routes.
