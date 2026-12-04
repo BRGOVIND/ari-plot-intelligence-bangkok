@@ -17,6 +17,7 @@ npm run dev
 
 - `research-evidence/` contains the dated source snapshots, reproducible fixture/data scripts and SHA-256 manifest.
 - `public/data/` is the frozen runtime package: 390 building footprints, 207 road ways, BMA zone polygons and six site fixtures.
+- Roads, building footprints and the real demonstration outline are derived from OpenStreetMap data, © OpenStreetMap contributors, available under the [Open Database License](https://www.openstreetmap.org/copyright). The map credits OSM and links to its licence. Zoning polygons come from the BMA planning MapServer cited in `RESEARCH.md`.
 - `research-evidence/make-plots.py` reconstructs the real OSM demonstration polygon and five explicitly synthetic stress plots. `research-evidence/build-context.py` rebuilds the runtime data.
 - EPSG:32647 (WGS 84 / UTM zone 47N) is used for every legal area and distance calculation. MapLibre receives WGS84 coordinates only for display.
 

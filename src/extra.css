@@ -14,3 +14,5 @@
   .workspace.map-expanded .bottompanel { height: 100px; }
   .workspace.map-expanded .scalefoot { bottom: 115px; }
 }
+.scalefoot { pointer-events: auto; }
+.scalefoot a { text-decoration: underline; text-underline-offset: 2px; }
