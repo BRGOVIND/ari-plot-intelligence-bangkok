@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#102328" />
+    <meta name="description" content="Explore Bangkok Ari condominium massing against sourced planning constraints." />
+    <title>ARI / Plot Intelligence</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand"><span class="brandmark">A<span class="slash">/</span></span><span><strong>ARI</strong><small>PLOT INTELLIGENCE</small></span></div>
+        <div class="topnav"><span class="topdot"></span> BANGKOK · ย.10-2 <span class="topsep">/</span> BASE PLAN 2556 + 2569 AMENDMENT</div>
+        <a class="toplink" href="/research.html" target="_blank" rel="noopener">Methods & sources <span>↗</span></a>
+      </header>
+      <main class="layout">
+        <aside class="sidebar">
+          <div class="eyebrow">01 / SITE SELECTION</div>
+          <h1>What can this<br><em>plot become?</em></h1>
+          <p class="intro">Draw any site in Ari or open a saved case. Explore the legal envelope and two condominium massing options, live.</p>
+          <label class="fieldlabel" for="plotSelect">SAVED PLOT</label>
+          <select id="plotSelect" class="select"></select>
+          <div class="toolrow"><button id="drawButton" class="toolbutton">✎ &nbsp;Draw plot</button><button id="edgeButton" class="toolbutton">⌁ &nbsp;Pick road edges</button></div>
+          <p id="modeHint" class="microhint">Drag a plot vertex to edit it. The analysis updates as you move.</p>
+          <div class="sectionrule"></div>
+          <div class="eyebrow">02 / ROAD & BUILDING</div>
+          <div class="inputgrid"><div><label class="fieldlabel" for="roadSelect">ROAD FACING</label><select id="roadSelect" class="select"><option value="phahon">Phahonyothin Rd</option><option value="ari7">Ari / Soi 7</option><option value="other">Other / assumed</option></select></div><div><label class="fieldlabel" for="roadWidth">ROW WIDTH (M)</label><input id="roadWidth" class="input" type="number" min="0" max="80" step="0.5" value="30" /></div></div>
+          <div class="roadnote">Road widths are published corridor classes or user assumptions. A legal ROW survey is still required.</div>
+          <label class="fieldlabel" for="largeUnits">PLANNED CONDO UNITS ≥60 M² <span class="optional">(OPTIONAL)</span></label>
+          <input id="largeUnits" class="input" type="number" min="0" max="5000" step="1" placeholder="Unknown · enter count to test parking" />
+          <div class="statgrid"><div class="stat"><span>DRAWN LAND</span><strong id="areaStat">—</strong><small>m² · projected UTM 47N</small></div><div class="stat"><span>BASE FAR</span><strong>8.0<span>×</span></strong><small>ย.10-2 · no bonus</small></div><div class="stat"><span>OSR MIN</span><strong>4<span>%</span></strong><small>of counted floor area</small></div><div class="stat"><span>BUILDABLE</span><strong id="envelopeStat">—</strong><small>m² · 6 m boundary clearance</small></div></div>
+          <div class="sectionrule"></div>
+          <div class="eyebrow">03 / LEGAL ASSUMPTIONS</div>
+          <div class="assumption"><span class="amberdot"></span><div><strong>Floor area is conservative</strong><p>Every roofed floor plate, including basement parking, counts toward FAR. Exact authority exclusions are unverified.</p></div></div>
+          <div class="assumption"><span class="amberdot"></span><div><strong>Open space has two ledgers</strong><p>Zoning OSR excludes a conceptual 5% site area for driveways. Building-control ground open area is shown separately.</p></div></div>
+          <div class="assumption"><span class="amberdot"></span><div><strong>Parking is indicative</strong><p>Compare one stall per ≥60 m² unit with the large-building area minimum of one per 120 m². Garage layout uses 32 m² per stall and needs review.</p></div></div>
+          <div class="sidebarfooter">DESIGN EXPLORATION · NOT A BUILDING PERMIT</div>
+        </aside>
+        <section class="workspace">
+          <div id="map"></div>
+          <div class="mapwash"></div>
+          <div class="maptop"><div class="mapeyebrow">LIVE PLANNING MODEL</div><div id="plotHeading" class="mapheading">Noble Around Ari <span>↗</span></div><div id="plotSubtitle" class="mapsubtitle">A verified condominium site · approximate OSM outline</div></div>
+          <div class="mapcontrols"><button id="rotateLeft" title="Rotate left">↶</button><button id="northUp" title="Face north">N</button><button id="rotateRight" title="Rotate right">↷</button><button id="zoomIn" title="Zoom in">+</button><button id="zoomOut" title="Zoom out">−</button></div>
+          <div class="layerlegend"><div class="legendtitle">BUILDING HEIGHT PROVENANCE</div><div><span class="swatch official"></span> ONEP EIA height <b id="officialCount">2</b></div><div><span class="swatch tagged"></span> OSM height tag <b id="taggedCount">1</b></div><div><span class="swatch estimated"></span> Estimated from floor count <b id="estimatedCount">104</b></div><div><span class="swatch unknown"></span> Unknown · 9 m display placeholder <b id="unknownCount">283</b></div><div class="legendrule"></div><div><span class="swatch envelope"></span> Legal height envelope</div><div><span class="swatch design"></span> Selected concept</div></div>
+          <div class="scalefoot">LOCAL SNAPSHOT · NO LIVE MAP API <span>OSM © CONTRIBUTORS · BMA ZONING</span></div>
+          <div class="bottompanel"><div class="paneltop"><div><div class="eyebrow">04 / MASSING STUDIES</div><h2>Two ways to build</h2></div><div class="panelactions"><div class="viewtabs"><button id="envelopeTab" class="viewtab active">ENVELOPE</button><button id="designATab" class="viewtab">CONCEPT A</button><button id="designBTab" class="viewtab">CONCEPT B</button></div><button id="expandMap" class="viewtab">↑ MAP</button></div></div><div id="resultContent" class="resultcontent"><div class="loading">Reading the site geometry…</div></div></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

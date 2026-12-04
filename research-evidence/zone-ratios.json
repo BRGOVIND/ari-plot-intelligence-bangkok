@@ -1,0 +1,238 @@
+{
+  "displayFieldName": "LUP_ZONE",
+  "fieldAliases": {
+    "LUP_ZONE": "ชื่อ/รหัสบริเวณ",
+    "LUP_FAR": "อัตราส่วนพื้นที่อาคารต่อพื้นที่ดิน",
+    "LUP_OSR": "อัตราส่วนพื้นที่ว่างต่อพื้นที่อาคารรวม"
+  },
+  "fields": [
+    {
+      "name": "LUP_ZONE",
+      "type": "esriFieldTypeString",
+      "alias": "ชื่อ/รหัสบริเวณ",
+      "length": 5
+    },
+    {
+      "name": "LUP_FAR",
+      "type": "esriFieldTypeDouble",
+      "alias": "อัตราส่วนพื้นที่อาคารต่อพื้นที่ดิน"
+    },
+    {
+      "name": "LUP_OSR",
+      "type": "esriFieldTypeDouble",
+      "alias": "อัตราส่วนพื้นที่ว่างต่อพื้นที่อาคารรวม"
+    }
+  ],
+  "features": [
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๑๐",
+        "LUP_FAR": 8.0,
+        "LUP_OSR": 4.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ขาว",
+        "LUP_FAR": 0.0,
+        "LUP_OSR": 0.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๓",
+        "LUP_FAR": 8.0,
+        "LUP_OSR": 4.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๔",
+        "LUP_FAR": 3.0,
+        "LUP_OSR": 10.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๖",
+        "LUP_FAR": 4.5,
+        "LUP_OSR": 6.5
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๕",
+        "LUP_FAR": 4.0,
+        "LUP_OSR": 7.5
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๘",
+        "LUP_FAR": 6.0,
+        "LUP_OSR": 5.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ศ.๑",
+        "LUP_FAR": 3.0,
+        "LUP_OSR": 10.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ส.",
+        "LUP_FAR": 0.0,
+        "LUP_OSR": 0.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "อ.๑",
+        "LUP_FAR": 2.0,
+        "LUP_OSR": 15.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ศ.๒",
+        "LUP_FAR": 4.0,
+        "LUP_OSR": 75.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๑",
+        "LUP_FAR": 1.0,
+        "LUP_OSR": 40.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๒",
+        "LUP_FAR": 6.0,
+        "LUP_OSR": 5.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๔",
+        "LUP_FAR": 8.0,
+        "LUP_OSR": 4.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๕",
+        "LUP_FAR": 10.0,
+        "LUP_OSR": 3.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ก.๒",
+        "LUP_FAR": 1.0,
+        "LUP_OSR": 40.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๙",
+        "LUP_FAR": 6.0,
+        "LUP_OSR": 5.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๓",
+        "LUP_FAR": 2.5,
+        "LUP_OSR": 12.5
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ทหาร",
+        "LUP_FAR": 0.0,
+        "LUP_OSR": 0.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๑",
+        "LUP_FAR": 5.0,
+        "LUP_OSR": 6.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ก.๑",
+        "LUP_FAR": 0.5,
+        "LUP_OSR": 100.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "อ.๓",
+        "LUP_FAR": 1.0,
+        "LUP_OSR": 40.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ก.๔",
+        "LUP_FAR": 1.0,
+        "LUP_OSR": 40.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๒",
+        "LUP_FAR": 1.5,
+        "LUP_OSR": 20.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "พ.๓",
+        "LUP_FAR": 7.0,
+        "LUP_OSR": 4.5
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ก.๕",
+        "LUP_FAR": 1.0,
+        "LUP_OSR": 40.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ก.๓",
+        "LUP_FAR": 0.5,
+        "LUP_OSR": 100.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๗",
+        "LUP_FAR": 5.0,
+        "LUP_OSR": 6.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "อ.๒",
+        "LUP_FAR": 1.5,
+        "LUP_OSR": 20.0
+      }
+    },
+    {
+      "attributes": {
+        "LUP_ZONE": "ย.๙",
+        "LUP_FAR": 7.0,
+        "LUP_OSR": 4.5
+      }
+    }
+  ]
+}

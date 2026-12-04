@@ -1,0 +1,34 @@
+# Missed items and corrections
+
+Append errors or omissions when discovered. Identify whether the user caught them or research caught them. Preserve the original mistake and its correction. This is a factual log for the candidate to interpret.
+
+## User-caught items from this chat
+
+- Initial connection attempt used a generic Python HTTP request. After its Cloudflare rejection I suggested another client, despite Codex's MCP client being available. The user challenged this and asked me to connect Codex. Codex connected successfully. Correction is to test the actual configured MCP client before concluding access is blocked.
+- I previously implied reading the assignment would reveal the specific build problem. The server actually provides only a preview until the candidate explicitly starts. I corrected that before starting the timer.
+
+## Research-caught items
+
+- A municipal MR33 PDF initially looked like usable current wording. MR50 replaces its road-access and area-definition provisions. Correction is to pair the original with the amending instrument.
+- The official zoning GIS contains conflicting FAR/OSR values under identical code labels. Correction is to verify legal clause values and preserve the source discrepancies.
+- The Ari GIS overlay flagged historical restrictions with UPDATE_YEAR 2564. The 2566 repeal ordinance expressly repeals the relevant instruments. Correction is to track effective/repealed dates independently of map presence.
+- A station-radius FAR assumption would have missed the named-station, use and additional-public-parking conditions in the 2556 plan. Correction is base FAR only in the proposal.
+- OSM building footprint availability could have been mistaken for height coverage. Direct sample counts found height-or-level tags on only 17.9% of Ari objects, 15.0% of On Nut and 3.7% of Thong Lo.
+- The first text extraction of the official EIA notification was corrupt. Correction was to download and visually read Annex 4 row 31 on PDF page 24.
+- The private-key retrieval in this research turn printed the key into a local tool result. It was not put in the research files or an external submission. Future retrieval must keep it inside the tool orchestration and avoid printing it. The local encrypted key remains the persistence mechanism.
+- The first proposal left zoning FAR exclusions and mixed-unit parking unresolved while allocating only two hours for legal/data freeze. User caught that these definitions drive every floor sum. Correction is to settle or visibly label them before application code.
+- The first proposal did not make estimated neighbouring heights visibly distinguishable from observed ones. User caught the risk of a client reading an assumed height as surveyed data. Correction is separate rendering and a legend.
+- The first proposal named finite edge strips without spelling out what happens when inward offsets split or disappear, and did not commit explicitly to a projected metric CRS. User required both before code. Correction is the explicit algorithm and failure handling in the phase-one handoff.
+- The first proposal cited an existing Ari condo but did not establish a legal, buildable parcel for a passing demo or save adversarial plot fixtures. User caught the missing test evidence. Correction is parcel verification and six saved plots before implementation claims success.
+- Local Codex raw JSONL was checked after the user asked: it contains the access key from the earlier tool result. The documented read-only share snapshot excludes tool calls and shell I/O. An unedited raw JSONL must not be published; any submitted session link requires inspection of the actual share surface.
+
+## Outstanding omissions
+
+- Exhaustive amendment search and planning continuation chain remain incomplete.
+- Zoning FAR exclusions, parking exceptions/mixed-unit interpretation, current EIA amendments and surveyed road rights-of-way remain unresolved.
+- The initial description of the 2556 plan missed a legally effective 2569 partial amendment. It does not change the Ari FAR/OSR figures, but the legal baseline is 2556 as amended, not untouched 2556.
+- The initial passing-site idea could have mistaken Noble Around Ari's approved FAR 8.34 for permission under the base FAR 8. ONEP says its approval used a water-retention bonus. New base-only concepts must stay at or below 8.
+- An initial single open-space ledger would have hidden that BMA planning guidance excludes surface parking and driveways from zoning OSR while the building-control open-space definition allows outdoor parking. The calculations need separate ledgers and visible interpretation status.
+- A primary developer annual report was subsequently checked for Noble Reform in Ari and confirms 22 storeys. The default plot, surveyed road width and most surrounding heights remain unresolved.
+- Overture Bangkok height/null coverage and BMA building-data redistribution rights remain unmeasured.
+- These are explicitly UNVERIFIED in RESEARCH.md. They must not quietly become implementation facts.

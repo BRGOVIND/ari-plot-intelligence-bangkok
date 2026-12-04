@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+*.tar.gz
+outputs/
+research-evidence/noble-around-ari-brochure.pdf
+research-evidence/qa-*.png
+General Machines Assignment.txt

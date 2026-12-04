@@ -1,0 +1,16 @@
+.panelactions { display: flex; align-items: center; gap: 8px; }
+.swatch.official { background: #e5945f; }
+.plot-handle { width: 8px; height: 8px; background: #e7b676; border: 1.5px solid #183b3d; border-radius: 50%; box-shadow: 0 0 0 2px #e7b67577; cursor: grab; opacity: .72; }
+.plot-handle:hover, .plot-handle:active { width: 11px; height: 11px; opacity: 1; }
+.optional { color: #78978d; font-size: 9px; }
+#largeUnits { margin-bottom: 5px; }
+.workspace.map-expanded .bottompanel { height: 73px; overflow: hidden; }
+.workspace.map-expanded .resultcontent { display: none; }
+.workspace.map-expanded .scalefoot { bottom: 88px; }
+.workspace.map-expanded .viewtabs { display: none; }
+.workspace.map-expanded #expandMap { background: #18393e; color: #f5f5ed; }
+@media (max-width: 700px) {
+  .panelactions { margin-top: 10px; }
+  .workspace.map-expanded .bottompanel { height: 100px; }
+  .workspace.map-expanded .scalefoot { bottom: 115px; }
+}
