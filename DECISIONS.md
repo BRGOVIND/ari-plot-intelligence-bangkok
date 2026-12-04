@@ -52,3 +52,6 @@ Append one line whenever an actual project choice changes. Proposed implementati
 - 2026-12-04 — Preserve the supplied 3D design cards while showing failed checks and incomplete road input as such | Rejected a blanket claim that both generated concepts fit | A narrow-soi concept can have geometry while failing legal access.
 - 2026-12-04 — Attribute height evidence in four visible map legend classes and keep the static road/building snapshots | Rejected calling OSM tags surveyed heights or loading live tiles | Most building heights are estimates or display placeholders.
 - 2026-12-04 — Emit static HTML entry copies for /tool and /legal after Vite builds | Rejected relying on Vercel rewrites on the existing Sites host | Its static server returned 404 for direct deep links despite a successful root deployment.
+
+- 2026-12-04 — Keep all worker results and calculation code unchanged while grouping the checklist in presentation code | Rejected parsing numeric limits from prose | Missing clearance, road-height limit, frontage and required ROW fields stay unavailable.
+- 2026-12-04 — Use one shared animation scheduler with 1 s hold and 30 ms letter stagger for static translated copy | Rejected per-letter timers and animation of live results | Static English remains accessible and live values remain stable.

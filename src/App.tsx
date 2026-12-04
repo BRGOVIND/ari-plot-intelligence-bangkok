@@ -1,3 +1,4 @@
+import {T} from './T';
 import {useEffect,lazy,Suspense} from 'react'
 import {Link,usePath} from './router'
 import {Home} from './Home'
@@ -5,9 +6,16 @@ import {loadTool,loadLegal} from './pages'
 const Tool=lazy(loadTool),Legal=lazy(loadLegal)
 const GH='https://github.com/BRGOVIND'
 function NotFound(){return <main className="nf"><div className="nf-n" aria-hidden>404</div>
- <h1>This plot is off the map.</h1><p className="th">ไม่พบหน้านี้</p>
- <p>The page you asked for doesn’t exist or has moved.</p><Link to="/" className="btn">Back to the start</Link></main>}
+ <h1><T en="This plot is off the map."/></h1>
+ <p><T en="The page you asked for doesn’t exist or has moved."/></p><Link to="/" className="btn"><T en="Back to the start"/></Link></main>}
 export function App(){
+ useEffect(()=>{const copy=(event:ClipboardEvent)=>{
+  const selection=getSelection();if(!selection?.rangeCount)return;
+  const fragment=selection.getRangeAt(0).cloneContents();
+  if(!fragment.querySelector('.roll-text'))return;
+  fragment.querySelectorAll<HTMLElement>('.roll-text').forEach(el=>el.replaceWith(document.createTextNode(el.dataset.english||'')));
+  event.preventDefault();event.clipboardData?.setData('text/plain',fragment.textContent||'');
+ };document.addEventListener('copy',copy);return()=>document.removeEventListener('copy',copy)},[])
  const p=usePath()
  useEffect(()=>{let t=0;const bar=document.querySelector<HTMLElement>('.bar'),hv=document.querySelector<HTMLElement>('.hero-v')
   const f=()=>{t=0;const h=document.documentElement,m=h.scrollHeight-innerHeight
@@ -17,9 +25,9 @@ export function App(){
  useEffect(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15})
   document.querySelectorAll('[data-r]').forEach(n=>io.observe(n));return()=>io.disconnect()},[p])
  const page=p==='/'?<Home/>:p==='/tool'?<Tool/>:p==='/legal'?<Legal/>:<NotFound/>
- return <><a className="skip" href="#main">Skip to content</a><div className="bar" aria-hidden/>
- <header className="nav"><Link to="/" className="logo"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M6 26 16 6l10 20h-5l-5-10-5 10z" fill="currentColor"/></svg>Ari<span>Plot Intelligence</span></Link>
-  <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}>Tool</Link><a href="/#about">About</a><Link to="/legal" onIntent={loadLegal}>Legal</Link></nav></header>
+ return <><a className="skip" href="#main"><T en="Skip to content"/></a><div className="bar" aria-hidden/>
+ <header className="nav"><Link to="/" className="logo"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M6 26 16 6l10 20h-5l-5-10-5 10z" fill="currentColor"/></svg>Ari<span><T en="Plot Intelligence"/></span></Link>
+  <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}><T en="Tool"/></Link><a href="/#about"><T en="About"/></a><Link to="/legal" onIntent={loadLegal}><T en="Legal"/></Link></nav></header>
  <Suspense fallback={<div className="load" role="status" aria-label="Loading"/>}>{page}</Suspense>
- <footer className="foot"><div><b>Ari Plot Intelligence</b><p>A General Machines assignment build by BRGOVIND. Not affiliated with General Machines, Silicon Bricks or the Bangkok Metropolitan Administration.</p></div>
-  <div><Link to="/legal">Privacy, terms and sources</Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></>}
+ <footer className="foot"><div><b><T en="Ari Plot Intelligence"/></b><p><T en="A General Machines assignment build by BRGOVIND. Not affiliated with General Machines, Silicon Bricks or the Bangkok Metropolitan Administration."/></p></div>
+  <div><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></>}
