@@ -257,3 +257,18 @@ Same cold local Chrome slow-3G profile for both probes: 400 ms RTT, 50,000 B/s d
 Local browser showed a rendered 3D MapLibre/Three envelope, a 820 × 428 canvas and no page errors; [screenshot](audit-evidence/step1-map.png). All six saved plots retained their prior result counts: Noble, corner, L-shape each **two fits**; narrow soi and sliver each **two indicative studies, zero fits**; zone straddle refused with **zero cards**. On sliver, native summary was closed and `checkVisibility()` was false for both cards; opening showed both, and selecting narrow soi closed the new plot’s summary. [29-case worker output](audit-evidence/engine-results-step1.jsonl) is byte-for-byte identical to the clause-53 output. `npm test` and `npm run build` pass; the 60 × 80 m hand rectangle remains 2,016 m² podium, 48/60 m roof limits and 28,224/27,072 m² A/B GFA.
 
 **What got worse / still limited:** complete tool still takes about 22 s on this throttle. JavaScript transfer grew 431 B. Controls render before site data and are disabled until it loads; the 3D map cannot be used during its loading overlay. The legal/model limits themselves are unchanged. No public push or deployment occurred.
+
+## Public deployment and final regression — 5 December 2026
+
+After the user's go, commit `55753317ab760d20461d8d167ef93342ab32c420` reached the public GitHub repository and Site source repository. Site version 9 deployed successfully at the [live tool](https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site/tool). A fresh isolated browser session with no saved login or cache state rendered the 3D map and seven Known limits. Six saved plots, a UI-drawn bow-tie and the Noble plot with a 4 m road behaved as recorded in [live QA](audit-evidence/live-qa.md); the browser console and page-error lists were empty. This is one browser/network check, not a cross-network guarantee.
+
+| Final check | Result | Evidence |
+|---|---|
+| Fresh GitHub clone | Pass | Shallow clone at `5575331` into a new temp directory. |
+| `npm ci` | Pass | 71 packages installed; npm reported 0 vulnerabilities. |
+| `npm test` | Pass | Threshold equality, saved plots, invalid input and 60 × 80 m hand rectangle assertions. |
+| `npm run build` | Pass | TypeScript and Vite build completed; Vite still warns about the large MapLibre chunk. |
+| 29-case independent area audit | Pass | 29 output lines match the recorded Step 1 results line for line. |
+| Public browser scenarios | Pass for observed outcomes | Eight screenshots in [live QA](audit-evidence/live-qa.md); no console/page errors. |
+
+No application submission was made. Legal and site-data limits above still apply.
