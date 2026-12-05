@@ -14,10 +14,16 @@ function tick(now:number){
     if(!job.slots){
       job.letters=Array.from(job.en);
       job.source=Array.from(new Intl.Segmenter('th',{granularity:'grapheme'}).segment(job.th),part=>part.segment);
-      while(job.letters.length<job.source.length)job.letters.push('');
+      const measure=job.el.parentElement?.querySelector<HTMLElement>('.roll-measure:not([lang])');
+      const text=measure?.firstChild,origin=job.el.getBoundingClientRect(),range=document.createRange();
+      let offset=0;
       job.el.replaceChildren();
       job.slots=job.letters.map(letter=>{
         const span=document.createElement('span');span.className='roll-letter';span.textContent=letter;
+        if(text){range.setStart(text,offset);offset+=letter.length;range.setEnd(text,offset);
+          const box=range.getBoundingClientRect();
+          span.style.left=`${box.left-origin.left}px`;span.style.top=`${box.top-origin.top}px`;
+          span.style.width=`${Math.max(1,box.width)}px`;span.style.height=`${box.height}px`;}
         job.el.append(span);return span;
       });
     }
@@ -28,7 +34,8 @@ function tick(now:number){
       const transform=t>=0&&t<180?'rotateX('+Math.sin(t/180*Math.PI)*75+'deg)':'none';
       if(slot.style.transform!==transform)slot.style.transform=transform;
     });
-    if(age>job.slots.length*30+180){job.el.textContent=job.en;job.el.lang='en';running.delete(job);}
+    if(age>job.slots.length*30+180){job.slots.forEach((slot,i)=>{slot.textContent=job.letters![i];slot.lang='en';});
+      job.el.lang='en';running.delete(job);}
   }
   frame=running.size?requestAnimationFrame(tick):0;
 }
@@ -43,10 +50,11 @@ const observer=new IntersectionObserver(entries=>{
 export function T({en,delay=0}:{en:string;delay?:number}){
   const enabled=useContext(RollEnabled);
   const ref=useRef<HTMLSpanElement>(null), th=translations[en]?.th || en;
-  const played=useRef(false), skip=reduced()||played.current||th===en;
+  const played=useRef(false), skip=reduced()||th===en;
   useEffect(()=>{
     const el=ref.current;if(!enabled||!el)return;
     if(skip){el.textContent=en;el.lang='en';return;}
+    if(played.current)return;
     const job:Job={el,en,th,start:0,delay,markPlayed:()=>{played.current=true}};waiting.set(el,job);observer.observe(el);
     return()=>{observer.unobserve(el);waiting.delete(el);running.delete(job);};
   },[en,th,delay,enabled]);

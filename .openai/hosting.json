@@ -1,1 +1,1 @@
-{"project_id":"appgprj_6b127867f20c8191bb1de7b1205acf9d","static":{"directory":"dist"}}
+{"project_id":"appgprj_6b127867f20c8191bb1de7b1205acf9d","static":{"directory":"dist","not_found_handling":"404-page"}}

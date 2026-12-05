@@ -85,7 +85,15 @@ export function Tool() {
       if (disposed || !root.current) return;
       data.current = site;
       root.current.replaceChildren();
-      map.current = new AriMap(root.current, site, setInput,
+      map.current = new AriMap(root.current, site, (next, phase) => {
+        if (phase === 'start') {
+          ++revision.current; setResult(null); setWorking(true); map.current?.setResult(undefined);
+        } else if (phase === 'move') {
+          ++revision.current;
+        } else {
+          setInput(next);
+        }
+      },
         () => { if (!disposed) { setLoading(false); setMapFailure(false); } },
         () => { if (!disposed) { setLoading(false); setMapFailure(true); } },
         next => { if (!disposed) { setInput(next); setMode('edges'); setError(''); } });
@@ -251,13 +259,14 @@ export function Tool() {
     <li><T en="Indicative studies are not fitting designs."/></li>
     <li><T en="This is a massing study, not a permit check."/></li>
   </ul></section>
-  {result && <section className="area-budget" aria-label="Floor-area and open-space budget"><div className="budget-heading"><h2><T en="Area budget"/></h2><p>FAR and open space limit floor area and site coverage. They do not cut the 3D envelope.</p></div>
-    <div className="budget-designs">{fittingDesigns.length ? fittingDesigns.map(d => <DesignBudget key={d.variant} design={d} siteArea={result.areaM2}/>) : <p>No fitting design to budget on this plot. FAR 8 allows up to {fmt(8 * result.areaM2)} m² counted GFA.</p>}</div><p className="budget-note">Counted GFA includes assumed garage decks. Modelled OSR deducts a software vehicle-area reserve; final floor accounting and landscape area need review.</p></section>}
+  <section className="area-budget" aria-label="Floor-area and open-space budget"><div className="budget-heading"><h2><T en="Area budget"/></h2><p>FAR and open space limit floor area and site coverage. They do not cut the 3D envelope.</p></div>
+    {result ? <><div className="budget-designs">{fittingDesigns.length ? fittingDesigns.map(d => <DesignBudget key={d.variant} design={d} siteArea={result.areaM2}/>) : <p>No fitting design to budget on this plot. FAR 8 allows up to {fmt(8 * result.areaM2)} m² counted GFA.</p>}</div><p className="budget-note">Counted GFA includes assumed garage decks. Modelled OSR deducts a software vehicle-area reserve; final floor accounting and landscape area need review.</p></> : <div className="budget-skeleton" aria-hidden="true"><i/><i/><i/></div>}</section>
   <p className="context">Study limits: condominium only; road widths and public road lines need survey; legal frontage and counted floor area remain UNVERIFIED.</p>
   {working && <p className="calc-status" role="status">Recomputing allowed envelope…</p>}
   {error && <p className="alert" role="alert">{error}</p>}
   <RulesPanel/>
-  {result && <><div className="kpis"><div><b>{fmt(result.areaM2)} m²</b><T en="Plot area"/></div><div><b>{fmt(result.envelopeAreaM2)} m²</b>{result.envelopeBasis === 'lower-unverified' ? 'Indicative inset area' : <T en="Setback footprint"/>}</div><div><b>{(result.zoneFraction * 100).toFixed(1)}%</b><T en="Inside Ari zone"/></div><div><b>{result.roadEdges.length}</b><T en="Road-facing edges"/></div></div>
+  <div className={`result-region ${fitCount || (!result && !error) ? 'reserved' : ''}`}>
+  {result ? <><div className="kpis"><div><b>{fmt(result.areaM2)} m²</b><T en="Plot area"/></div><div><b>{fmt(result.envelopeAreaM2)} m²</b>{result.envelopeBasis === 'lower-unverified' ? 'Indicative inset area' : <T en="Setback footprint"/>}</div><div><b>{(result.zoneFraction * 100).toFixed(1)}%</b><T en="Inside Ari zone"/></div><div><b>{result.roadEdges.length}</b><T en="Road-facing edges"/></div></div>
     {result.designs.length > 0 && <p className="context">Clause 53 frontage is an UNVERIFIED mapped-road proxy for both building classes. {result.designs[0].roadside.alternativeApplied ? 'The shown envelope uses the roadside alternative.' : 'The shown envelope uses a 12 m front-space study.'}</p>}
     {result.designs.some(d => d.classification.subjectToMR50 !== result.designs[0].classification.subjectToMR50) && <p className="context">Envelope view follows Concept {result.designs[0].variant}. The concepts use different setback classes.</p>}
     <p className="explain"><T en="The 3D shell is the setback footprint cut by the road-height plane. FAR limits total floor area; OSR limits the open-space ratio. Neither is another roof plane."/></p>
@@ -269,6 +278,7 @@ export function Tool() {
     {fitCount === 0 && result.designs.length > 0 ? <details className="indicative-studies" key={result.plotId}><summary>Show indicative studies (not fitting designs)</summary><div className="designs">{designCards}</div></details>
       : <div className="designs">{designCards}</div>}
     {active && <p className="context">3D view: {active.name}. {active.verdict === 'fit' ? 'Modelled checks pass' : 'Indicative study only'}; review items still need a professional.</p>}
-  </>}
+  </> : !error && <div className="result-skeleton" aria-hidden="true"><div/><div/><div/></div>}
+  </div>
   </section></main>;
 }

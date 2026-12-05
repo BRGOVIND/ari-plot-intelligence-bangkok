@@ -45,13 +45,16 @@ export class AriMap {
   private showHeightPlane = true;
   private mode: MapMode = 'normal';
   private ready = false;
-  private onEdit: (input: PlotInput) => void;
+  private onEdit: (input: PlotInput, phase?: 'start' | 'move' | 'pause' | 'end') => void;
+  private dragTimer?: number;
+  private dragPreview?: SVGSVGElement;
+  private dragPath?: SVGPathElement;
 
-  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput) => void, onReady: () => void, onFailure: () => void, private onFinishDraw: (input: PlotInput) => void) {
+  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput, phase?: 'start' | 'move' | 'pause' | 'end') => void, onReady: () => void, onFailure: () => void, private onFinishDraw: (input: PlotInput) => void) {
     this.onEdit = onEdit;
     const phone = matchMedia('(max-width: 820px), (max-height: 500px) and (orientation: landscape)').matches;
     this.map = new maplibregl.Map({ container, style, center: [100.5446, 13.778], zoom: 16.4, pitch: 43, bearing: 25,
-      canvasContextAttributes: { antialias: !phone }, pixelRatio: phone ? Math.min(devicePixelRatio || 1, 1.5) : undefined,
+      canvasContextAttributes: { antialias: !phone }, pixelRatio: Math.min(devicePixelRatio || 1, 1.5),
       attributionControl: false, maxZoom: 20, minZoom: 14,
       maxBounds: [[100.5395, 13.7745], [100.549, 13.7815]] });
     this.map.on('error', () => { if (!this.ready) onFailure(); });
@@ -138,19 +141,65 @@ export class AriMap {
     this.map.setLayoutProperty('envelope-outline', 'visibility', setbackVisible ? 'visible' : 'none');
   }
   private refreshAll(): void { this.refreshPlot(); this.refreshBuildings(); this.refreshResult(); this.setupMarkers(); }
+  private showDragPreview(): void {
+    if (!this.dragPreview) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('data-drag-preview', '');
+      Object.assign(svg.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', zIndex: '4', pointerEvents: 'none' });
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('fill', 'rgba(245,186,122,.16)');
+      path.setAttribute('stroke', '#da8e4c');
+      path.setAttribute('stroke-width', '3');
+      svg.append(path); this.map.getContainer().append(svg);
+      this.dragPreview = svg; this.dragPath = path;
+    }
+    const canvas = this.map.getCanvas();
+    this.dragPreview.setAttribute('viewBox', `0 0 ${canvas.clientWidth} ${canvas.clientHeight}`);
+    this.dragPreview.style.display = 'block';
+    for (const id of ['plot-fill', 'plot-outline', 'sketch-line', 'frontage-line'])
+      this.map.setLayoutProperty(id, 'visibility', 'none');
+  }
+  private moveDragPreview(): void {
+    const coords = this.input?.coordinates;
+    if (!coords?.length || !this.dragPath) return;
+    this.dragPath.setAttribute('d', coords.map((point, i) => {
+      const p = this.map.project(point);
+      return `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    }).join(' ') + (coords.length > 2 ? ' Z' : ''));
+  }
+  private endDragPreview(): void {
+    if (this.dragTimer) window.clearTimeout(this.dragTimer);
+    this.dragTimer = undefined;
+    if (this.dragPreview) this.dragPreview.style.display = 'none';
+    for (const id of ['plot-fill', 'plot-outline', 'sketch-line', 'frontage-line'])
+      this.map.setLayoutProperty(id, 'visibility', 'visible');
+  }
   private setupMarkers(): void {
     this.markers.forEach(marker => marker.remove()); this.markers = [];
     if (!this.ready || !this.input || this.mode === 'draw') return;
     this.input.coordinates.forEach((coord, i) => {
       const el = document.createElement('div'); el.className = 'plot-handle';
       const marker = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(coord).addTo(this.map);
+      marker.on('dragstart', () => {
+        if (!this.input) return;
+        this.showDragPreview(); this.moveDragPreview(); this.onEdit(this.input, 'start');
+      });
       marker.on('drag', () => {
         if (!this.input) return;
         const ll = marker.getLngLat();
         this.input = { ...this.input, coordinates: this.input.coordinates.map((p, j) => j === i ? [ll.lng, ll.lat] : p) };
-        this.refreshPlot(); this.onEdit(this.input);
+        this.moveDragPreview(); this.onEdit(this.input, 'move');
+        if (this.dragTimer) window.clearTimeout(this.dragTimer);
+        this.dragTimer = window.setTimeout(() => {
+          this.dragTimer = undefined;
+          if (this.input) { this.refreshPlot(); this.onEdit(this.input, 'pause'); }
+        }, 140);
       });
-      marker.on('dragend', () => { this.refreshBuildings(); if (this.input) this.onEdit(this.input); });
+      marker.on('dragend', () => {
+        this.endDragPreview(); this.refreshPlot(); this.refreshBuildings();
+        if (this.input) this.onEdit(this.input, 'end');
+      });
       this.markers.push(marker);
     });
   }
@@ -197,5 +246,5 @@ export class AriMap {
       { padding: shortLandscape ? { top: 110, right: 80, bottom: 110, left: 80 } : { top: 80, right: 70, bottom: 75, left: 70 }, maxZoom: shortLandscape ? 17.2 : 18.4, duration: 600 });
   }
   resize(): void { this.map.resize(); }
-  destroy(): void { this.markers.forEach(m => m.remove()); this.map.remove(); }
+  destroy(): void { if (this.dragTimer) window.clearTimeout(this.dragTimer); this.markers.forEach(m => m.remove()); this.map.remove(); }
 }
