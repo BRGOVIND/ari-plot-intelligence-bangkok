@@ -1,1 +1,4 @@
-{"revision":3,"error":"Plot edges cross. Move the affected vertex."}
+{
+  "revision": 3,
+  "error": "Plot edges cross. Move the affected vertex."
+}

@@ -1,1 +1,411 @@
-{"revision":1,"result":{"revision":1,"plotId":"narrow-soi","plot":[[667129.9063956735,1523775.3002224385],[667129.9063956735,1523845.3002224388],[667089.9063956727,1523845.3002224388],[667089.9063956754,1523775.3002224388],[667129.9063956735,1523775.3002224385]],"areaM2":2800.0000610351562,"zoneFraction":1,"envelope":[[[[667095.9063956729,1523839.3002224388],[667095.9063956751,1523781.3002224385],[667123.9063956735,1523781.3002224385],[667123.9063956735,1523839.3002224388],[667095.9063956729,1523839.3002224388]]]],"envelopeAreaM2":1623.9999389648438,"roadEdges":[0],"roadWidthM":4.5,"designs":[{"name":"Broad block / 10 floors","footprint":[[[[667095.9063956729,1523839.3002224388],[667095.9063956751,1523781.3002224385],[667123.9063956735,1523781.3002224385],[667123.9063956735,1523839.3002224388],[667095.9063956729,1523839.3002224388]]]],"podium":[[[[667095.9063956729,1523839.3002224388],[667095.9063956751,1523781.3002224385],[667123.9063956735,1523781.3002224385],[667123.9063956735,1523839.3002224388],[667095.9063956729,1523839.3002224388]]]],"floorCount":6,"heightM":19.2,"basementCount":3,"siteCoverage":0.579999965558734,"floorAreaM2":14615.999450683594,"far":5.219999690028606,"osrPercent":7.08812368606172,"openGroundPercent":42.0000034441266,"parkingRequired":122,"parkingIndicative":150,"checks":[{"label":"Zone ย.10-2","status":"pass","detail":"Whole drawn plot is in the official zone polygon."},{"label":"Boundary clearances","status":"pass","detail":"6 m finite-segment clearance for this high-rise or extra-large building, including concave edges."},{"label":"Road height plane","status":"pass","detail":"19.2 m building; lowest sampled plane on footprint 21.0 m. Road edge and ROW need survey."},{"label":"Base FAR ≤ 8","status":"pass","detail":"5.22:1 counts 3 parking decks; floor-accounting interpretation needs review."},{"label":"Zoning OSR ≥ 4%","status":"pass","detail":"7.1% after a conceptual 5% site-area vehicle reserve. Landscape layout unverified."},{"label":"Residential ground open ≥ 30%","status":"pass","detail":"42.0% of land outside the podium outline."},{"label":"Road width + 12 m frontage","status":"fail","detail":"Assumed ROW 4.5 m vs 10 m required; mapped frontage 70.0 m vs 12 m."},{"label":"Garage count","status":"review","detail":"150 indicative stalls on 3 decks vs 122 required by area; ≥60 m² unit count unknown. Assumes 32 m²/stall."},{"label":"Permeable ground","status":"review","detail":"At least half of legally qualifying open ground must be water-permeable planted area. A detailed site plan is needed."},{"label":"EIA threshold","status":"review","detail":"Condominium EIA is triggered by ≥80 units or ≥4,000 m² usable area. This model has no verified unit schedule or statutory usable-area ledger."},{"label":"Permits and source gaps","status":"review","detail":"FAR exclusions, unit-size parking schedule, garage ramps, continuous public-road width, legal ROW, EIA, fire access and site survey require review."}]},{"name":"Slender tower / 18 floors","footprint":[[[[667097.906395673,1523837.3002224388],[667097.906395675,1523783.3002224385],[667121.9063956735,1523783.3002224385],[667121.9063956735,1523837.3002224388],[667097.906395673,1523837.3002224388]]]],"podium":[[[[667095.9063956729,1523839.3002224388],[667095.9063956751,1523781.3002224385],[667123.9063956735,1523781.3002224385],[667123.9063956735,1523839.3002224388],[667095.9063956729,1523839.3002224388]]]],"floorCount":7,"heightM":22.4,"basementCount":3,"siteCoverage":0.579999965558734,"floorAreaM2":13944.000244140625,"far":4.979999978637696,"osrPercent":7.429719598964363,"openGroundPercent":42.0000034441266,"parkingRequired":117,"parkingIndicative":150,"checks":[{"label":"Zone ย.10-2","status":"pass","detail":"Whole drawn plot is in the official zone polygon."},{"label":"Boundary clearances","status":"pass","detail":"6 m finite-segment clearance for this high-rise or extra-large building, including concave edges."},{"label":"Road height plane","status":"pass","detail":"22.4 m building; lowest sampled plane on footprint 25.0 m. Road edge and ROW need survey."},{"label":"Base FAR ≤ 8","status":"pass","detail":"4.98:1 counts 3 parking decks; floor-accounting interpretation needs review."},{"label":"Zoning OSR ≥ 4%","status":"pass","detail":"7.4% after a conceptual 5% site-area vehicle reserve. Landscape layout unverified."},{"label":"Residential ground open ≥ 30%","status":"pass","detail":"42.0% of land outside the podium outline."},{"label":"Road width + 12 m frontage","status":"fail","detail":"Assumed ROW 4.5 m vs 10 m required; mapped frontage 70.0 m vs 12 m."},{"label":"Garage count","status":"review","detail":"150 indicative stalls on 3 decks vs 117 required by area; ≥60 m² unit count unknown. Assumes 32 m²/stall."},{"label":"Permeable ground","status":"review","detail":"At least half of legally qualifying open ground must be water-permeable planted area. A detailed site plan is needed."},{"label":"EIA threshold","status":"review","detail":"Condominium EIA is triggered by ≥80 units or ≥4,000 m² usable area. This model has no verified unit schedule or statutory usable-area ledger."},{"label":"Permits and source gaps","status":"review","detail":"FAR exclusions, unit-size parking schedule, garage ramps, continuous public-road width, legal ROW, EIA, fire access and site survey require review."}]}],"issues":["A road under 6 m cannot support the published continuous-road connection for parking facilities with at least 15 spaces.","4.5m soi; test high-rise access, parking connection and frontage failure. Road width is an input assumption."]}}
+{
+  "revision": 2,
+  "result": {
+    "revision": 2,
+    "plotId": "sliver",
+    "plot": [
+      [
+        667264.9063956735,
+        1523790.300222439
+      ],
+      [
+        667264.906395673,
+        1523870.3002224388
+      ],
+      [
+        667253.906395673,
+        1523870.3002224385
+      ],
+      [
+        667253.906395674,
+        1523790.3002224388
+      ],
+      [
+        667264.9063956735,
+        1523790.300222439
+      ]
+    ],
+    "areaM2": 880.0000610351562,
+    "zoneFraction": 0.9999999306418728,
+    "envelope": [
+      [
+        [
+          [
+            667258.906395673,
+            1523865.3002224385
+          ],
+          [
+            667258.906395674,
+            1523795.300222439
+          ],
+          [
+            667260.9063956735,
+            1523795.300222439
+          ],
+          [
+            667260.906395673,
+            1523865.3002224385
+          ],
+          [
+            667258.906395673,
+            1523865.3002224385
+          ]
+        ]
+      ]
+    ],
+    "envelopeAreaM2": 140,
+    "envelopeBasis": "lower-unverified",
+    "roadEdges": [
+      0
+    ],
+    "roadWidthM": 8,
+    "designs": [
+      {
+        "variant": "A",
+        "verdict": "indicative",
+        "name": "Broad block / up to 10 floors",
+        "classification": {
+          "highRise": false,
+          "extraLarge": false,
+          "subjectToMR50": false
+        },
+        "roadside": {
+          "applies": true,
+          "frontageM": 69.99999999953434,
+          "requiredM": 17.999999999825377,
+          "perimeterM": 143.99999999860302,
+          "roadEdge": 0,
+          "alternativeApplied": true
+        },
+        "setbackEnvelope": [
+          [
+            [
+              [
+                667258.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395674,
+                1523795.300222439
+              ],
+              [
+                667260.9063956735,
+                1523795.300222439
+              ],
+              [
+                667260.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395673,
+                1523865.3002224385
+              ]
+            ]
+          ]
+        ],
+        "footprint": [
+          [
+            [
+              [
+                667258.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395674,
+                1523795.300222439
+              ],
+              [
+                667260.9063956735,
+                1523795.300222439
+              ],
+              [
+                667260.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395673,
+                1523865.3002224385
+              ]
+            ]
+          ]
+        ],
+        "podium": [
+          [
+            [
+              [
+                667258.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395674,
+                1523795.300222439
+              ],
+              [
+                667260.9063956735,
+                1523795.300222439
+              ],
+              [
+                667260.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395673,
+                1523865.3002224385
+              ]
+            ]
+          ]
+        ],
+        "floorCount": 7,
+        "heightM": 22.4,
+        "basementCount": 3,
+        "siteCoverage": 0.15909089805666157,
+        "floorAreaM2": 1400,
+        "far": 1.5909089805666157,
+        "osrPercent": 49.714289855957034,
+        "openGroundPercent": 84.09091019433384,
+        "parkingRequired": 12,
+        "parkingIndicative": 12,
+        "checks": [
+          {
+            "label": "Zone ย.10-2",
+            "status": "pass",
+            "detail": "Whole drawn plot is in the official zone polygon."
+          },
+          {
+            "label": "Lower-building clearances (UNVERIFIED)",
+            "status": "review",
+            "detail": "BMA clause 50 road clearance and 3 m opening-side study. Road status and facade openings need review."
+          },
+          {
+            "label": "BMA roadside line (UNVERIFIED)",
+            "status": "review",
+            "detail": "70.00 m continuous road-facing exterior line within 20 m of mapped road vs strictly more than 18.00 m (1/8 of 144.00 m outer perimeter). Clause 53 roadside alternative modelled. Legal ROW and interpretation UNVERIFIED."
+          },
+          {
+            "label": "Road height plane",
+            "status": "pass",
+            "detail": "22.4 m building; lowest sampled plane on footprint 24.0 m. Road edge and ROW need survey."
+          },
+          {
+            "label": "Base FAR ≤ 8",
+            "status": "pass",
+            "detail": "1.59:1 counts 3 parking decks; floor-accounting interpretation needs review."
+          },
+          {
+            "label": "Zoning OSR ≥ 4%",
+            "status": "pass",
+            "detail": "49.7% after a conceptual 5% site-area vehicle reserve. Landscape layout unverified."
+          },
+          {
+            "label": "Residential ground open ≥ 30%",
+            "status": "pass",
+            "detail": "84.1% of land outside the podium outline."
+          },
+          {
+            "label": "Lower-building road access",
+            "status": "review",
+            "detail": "MR50 clause 5 does not apply below both thresholds. BMA clause 90 requires a continuous public road of at least 6 m for a parking facility with at least 15 spaces; entered width 8 m, indicative spaces 12. Public-road status and continuity are UNVERIFIED."
+          },
+          {
+            "label": "Garage count",
+            "status": "review",
+            "detail": "12 indicative stalls on 3 decks vs 12 required by area; ≥60 m² unit count unknown. Assumes 32 m²/stall."
+          },
+          {
+            "label": "Permeable ground",
+            "status": "review",
+            "detail": "At least half of legally qualifying open ground must be water-permeable planted area. A detailed site plan is needed."
+          },
+          {
+            "label": "EIA threshold",
+            "status": "review",
+            "detail": "Condominium EIA is triggered by ≥80 units or ≥4,000 m² usable area. This model has no verified unit schedule or statutory usable-area ledger."
+          },
+          {
+            "label": "Permits and source gaps",
+            "status": "review",
+            "detail": "FAR exclusions, unit-size parking schedule, garage ramps, continuous public-road width, legal ROW, EIA, fire access, front open space and site survey require review."
+          }
+        ]
+      },
+      {
+        "variant": "B",
+        "verdict": "indicative",
+        "name": "Slender tower / up to 18 floors",
+        "classification": {
+          "highRise": false,
+          "extraLarge": false,
+          "subjectToMR50": false
+        },
+        "roadside": {
+          "applies": true,
+          "frontageM": 69.99999999953434,
+          "requiredM": 17.999999999825377,
+          "perimeterM": 143.99999999860302,
+          "roadEdge": 0,
+          "alternativeApplied": true
+        },
+        "setbackEnvelope": [
+          [
+            [
+              [
+                667256.906395673,
+                1523867.3002224385
+              ],
+              [
+                667256.906395674,
+                1523793.300222439
+              ],
+              [
+                667262.9063956735,
+                1523793.300222439
+              ],
+              [
+                667262.906395673,
+                1523867.3002224385
+              ],
+              [
+                667256.906395673,
+                1523867.3002224385
+              ]
+            ]
+          ]
+        ],
+        "footprint": [
+          [
+            [
+              [
+                667258.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395674,
+                1523795.300222439
+              ],
+              [
+                667260.9063956735,
+                1523795.300222439
+              ],
+              [
+                667260.906395673,
+                1523865.3002224385
+              ],
+              [
+                667258.906395673,
+                1523865.3002224385
+              ]
+            ]
+          ]
+        ],
+        "podium": [
+          [
+            [
+              [
+                667256.906395673,
+                1523867.3002224385
+              ],
+              [
+                667256.906395674,
+                1523793.300222439
+              ],
+              [
+                667262.9063956735,
+                1523793.300222439
+              ],
+              [
+                667262.906395673,
+                1523867.3002224385
+              ],
+              [
+                667256.906395673,
+                1523867.3002224385
+              ]
+            ]
+          ]
+        ],
+        "floorCount": 7,
+        "heightM": 22.4,
+        "basementCount": 1,
+        "siteCoverage": 0.5045453501929994,
+        "floorAreaM2": 1423.9999389648438,
+        "far": 1.6181816365896304,
+        "osrPercent": 27.528099425588003,
+        "openGroundPercent": 49.54546498070006,
+        "parkingRequired": 12,
+        "parkingIndicative": 13,
+        "checks": [
+          {
+            "label": "Zone ย.10-2",
+            "status": "pass",
+            "detail": "Whole drawn plot is in the official zone polygon."
+          },
+          {
+            "label": "Lower-building clearances (UNVERIFIED)",
+            "status": "review",
+            "detail": "BMA clause 50 road clearance and 3 m opening-side study. Road status and facade openings need review."
+          },
+          {
+            "label": "BMA roadside line (UNVERIFIED)",
+            "status": "review",
+            "detail": "70.00 m continuous road-facing exterior line within 20 m of mapped road vs strictly more than 18.00 m (1/8 of 144.00 m outer perimeter). Clause 53 roadside alternative modelled. Legal ROW and interpretation UNVERIFIED."
+          },
+          {
+            "label": "Road height plane",
+            "status": "pass",
+            "detail": "22.4 m building; lowest sampled plane on footprint 24.0 m. Road edge and ROW need survey."
+          },
+          {
+            "label": "Base FAR ≤ 8",
+            "status": "pass",
+            "detail": "1.62:1 counts 1 parking decks; floor-accounting interpretation needs review."
+          },
+          {
+            "label": "Zoning OSR ≥ 4%",
+            "status": "pass",
+            "detail": "27.5% after a conceptual 5% site-area vehicle reserve. Landscape layout unverified."
+          },
+          {
+            "label": "Residential ground open ≥ 30%",
+            "status": "pass",
+            "detail": "49.5% of land outside the podium outline."
+          },
+          {
+            "label": "Lower-building road access",
+            "status": "review",
+            "detail": "MR50 clause 5 does not apply below both thresholds. BMA clause 90 requires a continuous public road of at least 6 m for a parking facility with at least 15 spaces; entered width 8 m, indicative spaces 13. Public-road status and continuity are UNVERIFIED."
+          },
+          {
+            "label": "Garage count",
+            "status": "review",
+            "detail": "13 indicative stalls on 1 decks vs 12 required by area; ≥60 m² unit count unknown. Assumes 32 m²/stall."
+          },
+          {
+            "label": "Permeable ground",
+            "status": "review",
+            "detail": "At least half of legally qualifying open ground must be water-permeable planted area. A detailed site plan is needed."
+          },
+          {
+            "label": "EIA threshold",
+            "status": "review",
+            "detail": "Condominium EIA is triggered by ≥80 units or ≥4,000 m² usable area. This model has no verified unit schedule or statutory usable-area ledger."
+          },
+          {
+            "label": "Permits and source gaps",
+            "status": "review",
+            "detail": "FAR exclusions, unit-size parking schedule, garage ramps, continuous public-road width, legal ROW, EIA, fire access, front open space and site survey require review."
+          }
+        ]
+      }
+    ],
+    "blocker": {
+      "rule": "Lower-building frontage (UNVERIFIED)",
+      "change": "Verify legal roadside status and the BMA clause 53 building-line test; indicative studies do not count as fitting."
+    },
+    "omitted": [],
+    "issues": [
+      "Lower-building frontage remains UNVERIFIED: clause 53 roadside candidates use BMA clause 50 road clearance and a 3 m side study; others use a 12 m front-space study under clause 52(6). Road status, facade openings and legal ROW need review.",
+      "Clause 53 is a geometric proxy using a mapped plot edge, continuous outer facade length, and a 20 m band. The public road boundary and legal interpretation are UNVERIFIED.",
+      "11m width; test setback collapse or unusable remaining width. Road width is an input assumption."
+    ]
+  }
+}

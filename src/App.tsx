@@ -30,4 +30,4 @@ export function App(){
   <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}><T en="Tool"/></Link><a href="/#about"><T en="About"/></a><Link to="/legal" onIntent={loadLegal}><T en="Legal"/></Link></nav></header>
  <Suspense fallback={<div className="load" role="status" aria-label="Loading"/>}>{page}</Suspense>
  <footer className="foot"><div><b><T en="Ari Plot Intelligence"/></b><p><T en="A General Machines assignment build by BRGOVIND. Not affiliated with General Machines, Silicon Bricks or the Bangkok Metropolitan Administration."/></p></div>
-  <div><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></>}
+  <div><a href="/tool#known-limits"><T en="Known limits"/></a><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></>}

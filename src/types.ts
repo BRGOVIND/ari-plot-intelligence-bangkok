@@ -1,7 +1,10 @@
 import type { LngLat, Multi, Ring } from './geo';
+import type { classifyBuilding } from './classification';
+import type { RoadsideLine } from './clause53';
 
 export type CheckStatus = 'pass' | 'fail' | 'review';
 export type Check = { label: string; status: CheckStatus; detail: string };
+export type BuildingClass = ReturnType<typeof classifyBuilding>;
 export type PlotInput = {
   id: string;
   coordinates: LngLat[];
@@ -12,7 +15,12 @@ export type PlotInput = {
   zonePolygons: LngLat[][][];
 };
 export type Design = {
+  variant: 'A' | 'B';
+  verdict: 'fit' | 'indicative' | 'rejected';
   name: string;
+  classification: BuildingClass;
+  roadside: RoadsideLine & {alternativeApplied: boolean};
+  setbackEnvelope: Multi;
   footprint: Multi;
   podium: Multi;
   floorCount: number;
@@ -35,9 +43,12 @@ export type GeometryResult = {
   zoneFraction: number;
   envelope: Multi;
   envelopeAreaM2: number;
+  envelopeBasis: 'mr50' | 'lower-unverified';
   roadEdges: number[];
   roadWidthM: number;
   designs: Design[];
+  blocker: { rule: string; change: string } | null;
+  omitted: { variant: 'A' | 'B'; rule: string; change: string }[];
   issues: string[];
 };
 

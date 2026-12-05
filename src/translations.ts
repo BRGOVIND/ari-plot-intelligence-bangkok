@@ -121,8 +121,12 @@ export const translations: Record<string,{th:string;review:boolean}> = {
     "th": "ห้องชุดขนาดตั้งแต่ 60 ตร.ม. (ถ้ามี)",
     "review": true
   },
-  "Allowed volume": {
-    "th": "ขอบเขตอาคาร",
+  "Allowed envelope (assumed road width)": {
+    "th": "ขอบเขตอาคาร (สมมติความกว้างถนน)",
+    "review": true
+  },
+  "Building class uses counted floor area, including assumed garage decks. Another deck can trigger the 10,000 m² extra-large threshold.": {
+    "th": "ประเภทอาคารอิงพื้นที่อาคารรวมที่นับ รวมชั้นจอดรถที่สมมติไว้ ชั้นจอดรถเพิ่มอาจทำให้ถึงเกณฑ์อาคารขนาดใหญ่พิเศษ 10,000 ตร.ม.",
     "review": true
   },
   "Concept A": {
@@ -261,10 +265,6 @@ export const translations: Record<string,{th:string;review:boolean}> = {
     "th": "ด้านติดถนน",
     "review": true
   },
-  "Legal volume": {
-    "th": "ขอบเขตอาคาร",
-    "review": true
-  },
   "Good work takes time.": {
     "th": "ช้าๆ ได้พร้าเล่มงาม",
     "review": true
@@ -311,6 +311,66 @@ export const translations: Record<string,{th:string;review:boolean}> = {
   },
   "Done picking": {
     "th": "เลือกเสร็จ",
+    "review": true
+  },
+  "Road-height plane": {
+    "th": "ระนาบจำกัดความสูงจากถนน",
+    "review": true
+  },
+  "Area budget": {
+    "th": "งบพื้นที่อาคาร",
+    "review": true
+  },
+  "Rules used here": {
+    "th": "กฎที่ใช้คำนวณ",
+    "review": true
+  },
+  "Rule": {
+    "th": "ข้อกำหนด",
+    "review": true
+  },
+  "Value": {
+    "th": "ค่า",
+    "review": true
+  },
+  "Clause": {
+    "th": "ข้อกฎหมาย",
+    "review": true
+  },
+  "Status": {
+    "th": "สถานะ",
+    "review": true
+  },
+  "Known limits": {
+    "th": "ข้อจำกัดที่ทราบ",
+    "review": true
+  },
+  "Condominiums only, in one zone: Ari ย.10-2.": {
+    "th": "เฉพาะอาคารชุดในเขตอารีย์ ย.10-2",
+    "review": true
+  },
+  "Road widths are assumed. No surveyed right-of-way; one width is shared by all selected edges.": {
+    "th": "ความกว้างถนนเป็นค่าประมาณ ยังไม่มีแนวเขตทางสำรวจ และใช้ค่าเดียวกับทุกด้านที่เลือก",
+    "review": true
+  },
+  "BMA 52(6)/53 roadside reading is UNVERIFIED. It was tuned on two Noble buildings with small margins, so that comparison is not independent.": {
+    "th": "การตีความข้อ 52(6)/53 ยังไม่ยืนยัน วิธีวัดปรับจากอาคารโนเบิลสองหลังที่ผ่านเกณฑ์เพียงเล็กน้อย จึงไม่ใช่การตรวจสอบอิสระ",
+    "review": true
+  },
+  "Floor-area accounting and parking layout are unverified. Garage decks are counted in GFA.": {
+    "th": "การนับพื้นที่อาคารและผังที่จอดรถยังไม่ยืนยัน โดยนับชั้นจอดรถรวมในพื้นที่อาคารรวม",
+    "review": true
+  },
+  "Most surrounding building heights are estimated or unknown.": {
+    "th": "ความสูงอาคารรอบข้างส่วนใหญ่เป็นค่าประมาณหรือไม่ทราบ",
+    "review": true
+  },
+  "Indicative studies are not fitting designs.": {
+    "th": "แบบศึกษาเบื้องต้นไม่ใช่แบบที่ผ่านเกณฑ์",
+    "review": true
+  },
+  "This is a massing study, not a permit check.": {
+    "th": "นี่คือการศึกษาอาคารเบื้องต้น ไม่ใช่การตรวจอนุญาต",
     "review": true
   }
 };

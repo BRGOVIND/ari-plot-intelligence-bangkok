@@ -2,9 +2,12 @@ import type {Check,Design,GeometryResult} from './types';
 const research='https://github.com/BRGOVIND/ari-plot-intelligence-bangkok/blob/main/RESEARCH.md';
 // Presentation references from CONTRACT.md; no checks or thresholds are recalculated here.
 const clauses:Record<string,string>={
- 'Zone ย.10-2':'Plan §17','Boundary clearances':'MR50 §4','Road height plane':'BMA §49',
+ 'Zone ย.10-2':'Plan §17','Boundary clearances':'MR50 clause 7 (amending MR33 clause 4)','Road height plane':'BMA §49',
+ 'Lower-building clearances (UNVERIFIED)':'BMA §§50, 52(6), 53–55',
+ 'BMA roadside line (UNVERIFIED)':'BMA §53 / §52(6)',
  'Base FAR ≤ 8':'Plan §17','Zoning OSR ≥ 4%':'Plan §§4,17','Residential ground open ≥ 30%':'BMA §52(1)',
- 'Road width + 12 m frontage':'MR50 §2','Garage count':'BMA §§83–85','Permeable ground':'Plan §17',
+ 'Road width + 12 m frontage':'MR50 clause 5 (amending MR33 clause 2)','Garage count':'BMA §§83–85','Permeable ground':'Plan §17',
+ 'Lower-building road access':'BMA §§88, 90',
  'EIA threshold':'EIA Annex 4, row 31','Permits and source gaps':'Source notes',
 };
 export function Checklist({design:d,result:r}:{design:Design;result:GeometryResult}){
@@ -16,12 +19,14 @@ export function Checklist({design:d,result:r}:{design:Design;result:GeometryResu
   'Garage count':[String(d.parkingIndicative),String(d.parkingRequired)+' min'],
   'Road height plane':[d.heightM.toFixed(1)+' m','Not supplied'],
   'Road width + 12 m frontage':[r.roadWidthM+' m ROW','Not supplied'],
+  'BMA roadside line (UNVERIFIED)':[d.roadside.frontageM.toFixed(1)+' m','>'+d.roadside.requiredM.toFixed(1)+' m'],
  };
  const actions:Record<string,string>={
   'Garage count':'Confirm unit sizes and draw a parking layout.',
   'Permeable ground':'Provide a planting and permeable-area plan.',
   'EIA threshold':'Confirm the unit total and usable floor area.',
   'Permits and source gaps':'Resolve the survey and permit items below.',
+  'BMA roadside line (UNVERIFIED)':'Survey the public road line and confirm the frontage interpretation.',
  };
  const row=(c:Check)=><div className={'check-row '+c.status} key={c.label}>
   <span className="check-mark" aria-label={c.status}>{c.status==='pass'?'✓':c.status==='fail'?'×':'!'}</span>

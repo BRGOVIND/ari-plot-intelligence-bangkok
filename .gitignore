@@ -3,6 +3,7 @@ dist/
 *.log
 *.tar.gz
 outputs/
+__pycache__/
 research-evidence/noble-around-ari-brochure.pdf
 research-evidence/qa-*.png
 General Machines Assignment.txt

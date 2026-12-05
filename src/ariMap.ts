@@ -3,40 +3,12 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { EnvelopeLayer } from './envelopeLayer';
 import { pointSegmentDistance, toLngLat, toMetric, type LngLat, type Multi, type XY } from './geo';
 import type { GeometryResult, PlotInput } from './types';
+import type { Feature, Collection, SiteData } from './siteData';
 
-export type Feature = { type: 'Feature'; geometry: { type: string; coordinates: any }; properties: Record<string, any> };
-export type Collection = { type: 'FeatureCollection'; features: Feature[] };
-export type SiteData = { buildings: Collection; roads: Collection; zones: Collection; plots: Collection };
 export type MapMode = 'normal' | 'draw' | 'edges';
 export type MapView = 0 | 1 | 2;
 const collection = (features: Feature[] = []): Collection => ({ type: 'FeatureCollection', features });
 const style: any = { version: 8, sources: {}, layers: [{ id: 'canvas', type: 'background', paint: { 'background-color': '#dbe5da' } }] };
-
-export async function loadSiteData(): Promise<SiteData> {
-  const names = ['buildings', 'roads', 'zones', 'plots'] as const;
-  const values = await Promise.all(names.map(async name => {
-    const response = await fetch(`/data/${name}.geojson`);
-    if (!response.ok) throw new Error(`${name} snapshot is unavailable`);
-    return response.json() as Promise<Collection>;
-  }));
-  return { buildings: values[0], roads: values[1], zones: values[2], plots: values[3] };
-}
-
-export function inputFromFeature(feature: Feature, zones: Collection): PlotInput {
-  const selected = zones.features.find(f => Number(f.properties.OBJECTID) === 330);
-  if (!selected) throw new Error('Ari ย.10-2 zone snapshot is unavailable.');
-  const zonePolygons: LngLat[][][] = selected.geometry.type === 'Polygon' ? [selected.geometry.coordinates] : selected.geometry.coordinates;
-  const ring: LngLat[] = feature.geometry.coordinates[0];
-  return {
-    id: String(feature.properties.id),
-    coordinates: ring.slice(0, -1),
-    roadEdges: feature.properties.road_edges || [],
-    roadWidthM: Number(feature.properties.assumed_road_width_m || 0),
-    largeUnitCount: null,
-    sourceNote: String(feature.properties.note || ''),
-    zonePolygons,
-  };
-}
 
 function polygon(id: string, rings: LngLat[][], properties: Record<string, any> = {}): Feature {
   return { type: 'Feature', geometry: { type: 'Polygon', coordinates: rings }, properties: { id, ...properties } };
@@ -69,18 +41,20 @@ export class AriMap {
   private input?: PlotInput;
   private result?: GeometryResult;
   private view: MapView = 0;
+  private showSetback = true;
+  private showHeightPlane = true;
   private mode: MapMode = 'normal';
   private ready = false;
   private onEdit: (input: PlotInput) => void;
 
-  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput) => void) {
+  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput) => void, onReady: () => void) {
     this.onEdit = onEdit;
     this.map = new maplibregl.Map({ container, style, center: [100.5446, 13.778], zoom: 16.4, pitch: 43, bearing: 25,
       canvasContextAttributes: { antialias: true }, attributionControl: false, maxZoom: 20, minZoom: 14,
       maxBounds: [[100.5395, 13.7745], [100.549, 13.7815]] });
     this.map.doubleClickZoom.disable();
     this.map.on('click', event => this.handleClick([event.lngLat.lng, event.lngLat.lat]));
-    this.map.on('load', () => { this.addLayers(); this.ready = true; this.refreshAll(); this.fitPlot(); });
+    this.map.on('load', () => { this.addLayers(); this.ready = true; this.refreshAll(); this.fitPlot(); onReady(); });
   }
 
   private setData(id: string, data: Collection): void {
@@ -104,6 +78,7 @@ export class AriMap {
     ] as const) m.addLayer({ id, type: 'fill-extrusion', source: 'buildings', filter: ['==', ['get', 'height_source'], source], paint: {
       'fill-extrusion-color': color, 'fill-extrusion-height': ['get', 'height_m'], 'fill-extrusion-opacity': opacity } });
     m.addLayer({ id: 'envelope-ground', type: 'fill', source: 'envelope-footprint', paint: { 'fill-color': '#45c7b7', 'fill-opacity': 0.25 } });
+    m.addLayer({ id: 'envelope-outline', type: 'line', source: 'envelope-footprint', paint: { 'line-color': '#2bc8b5', 'line-width': 3 } });
     m.addLayer({ id: 'plot-fill', type: 'fill', source: 'plot', paint: { 'fill-color': '#f5ba7a', 'fill-opacity': 0.16 } });
     m.addLayer({ id: 'plot-outline', type: 'line', source: 'plot', paint: { 'line-color': '#da8e4c', 'line-width': 3 } });
     m.addLayer({ id: 'sketch-line', type: 'line', source: 'sketch', paint: { 'line-color': '#ce914e', 'line-width': 2, 'line-dasharray': [2, 1] } });
@@ -136,12 +111,14 @@ export class AriMap {
     if (!this.ready) return;
     const r = this.result;
     if (r) this.envelope.setGeometry(r.envelope, r.plot, r.roadEdges, r.roadWidthM);
-    this.envelope.setVisible(this.view === 0 && this.mode !== 'draw' && !!r);
+    this.envelope.setVisible(this.view === 0 && this.mode !== 'draw' && this.showHeightPlane && !!r);
     this.setData('envelope-footprint', r ? multiFeatures(r.envelope, 'envelope') : collection());
-    const d = r?.designs[this.view - 1];
+    const d = r?.designs.find(design => design.variant === (this.view === 1 ? 'A' : 'B'));
     this.setData('design', d ? multiFeatures(d.footprint, 'design', { height: d.heightM }) : collection());
     this.map.setLayoutProperty('design-extrusion', 'visibility', this.view !== 0 && d ? 'visible' : 'none');
-    this.map.setLayoutProperty('envelope-ground', 'visibility', this.view === 0 && r ? 'visible' : 'none');
+    const setbackVisible = this.view === 0 && this.showSetback && !!r;
+    this.map.setLayoutProperty('envelope-ground', 'visibility', setbackVisible ? 'visible' : 'none');
+    this.map.setLayoutProperty('envelope-outline', 'visibility', setbackVisible ? 'visible' : 'none');
   }
   private refreshAll(): void { this.refreshPlot(); this.refreshBuildings(); this.refreshResult(); this.setupMarkers(); }
   private setupMarkers(): void {
@@ -182,6 +159,9 @@ export class AriMap {
   updateInput(input: PlotInput): void { this.input = input; this.refreshPlot(); }
   setResult(result?: GeometryResult): void { this.result = result; this.refreshResult(); }
   setView(view: MapView): void { this.view = view; this.refreshResult(); }
+  setEnvelopeLayers(setback: boolean, heightPlane: boolean): void {
+    this.showSetback = setback; this.showHeightPlane = heightPlane; this.refreshResult();
+  }
   setMode(mode: MapMode): void { this.mode = mode; this.map.getCanvas().style.cursor = mode === 'normal' ? '' : 'crosshair'; this.setupMarkers(); this.refreshResult(); }
   fitPlot(): void {
     if (!this.ready || !this.input || this.input.coordinates.length < 3) return;
