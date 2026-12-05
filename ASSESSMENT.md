@@ -272,3 +272,148 @@ After the user's go, commit `55753317ab760d20461d8d167ef93342ab32c420` reached t
 | Public browser scenarios | Pass for observed outcomes | Eight screenshots in [live QA](audit-evidence/live-qa.md); no console/page errors. |
 
 No application submission was made. Legal and site-data limits above still apply.
+# Final public-build audit — 5 December 2026
+
+**Scope.** The user authorized one final deploy. Site version 11, source commit `0cb933e3b7f68f78c8b7ed22a894de33436414d7`, deployed successfully at <https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site>. This section audits that public build; no application was submitted and no product fix was made during the audit. I called `time_left` first (14 h 43 m remaining at 12:24:10 UTC, deadline 6 December 03:07:43 UTC), then re-read the candidate-specific full brief via the General Machines MCP server. The server, not the earlier local copy, is the standard used below. A fresh isolated Chrome profile had no login, cookies or local storage.
+
+**The server brief requires:** changeable plot/location or zone/road/building type; applicable FAR/open-space/setback/height rules; a 3D allowed space; at least two **fitting** designs with individual checks; arbitrary plot shape; visible effects of each rule and correct floor sums; real 3D surrounding buildings and roads; no-reload interaction; and a smooth, client-ready tool. The submission has seven candidate-owned parts, listed in G. “Modelled fit” below means the implemented numerical checks passed, **not** permit compliance; each such design still has review items.
+
+## A. Brief against first audit
+
+| Requirement | First audit | Final public build | Evidence and limit |
+|---|---|---|---|
+| Plot/location or zone/road/building type input | Partial | **Partial** | Six saved plots, free polygon drawing/dragging, selected road-facing **edge indices**, and one assumed width work live. Ari ย.10-2 and condominium are fixed; building type is **not changeable**, so this does not meet the full input request. Different corner-road widths cannot be entered. |
+| Rules shown with sources | Partial | **Partial, improved** | Rules table now shows FAR 8, OSR 4%, ground open 30%, 2× road-height relation, 6 m MR50 clearance, road access, clause links and verified/assumed/UNVERIFIED labels. Budget and checks expose actual values. It is not a complete legal rules object; frontage, parking and floor-area interpretations remain provisional. |
+| 3D allowed space follows plot | Partial | **Partial, improved** | Noble’s irregular 4,842 m² plot produces 2,271 m² split setback envelope. Setback footprint and road-height plane each have a visible 3D toggle. Both depend on assumed road/plot boundaries and an UNVERIFIED clause-53 frontage proxy. |
+| Two fitting designs, each with checklist | Fail universally | **Partial, still not universal** | Noble, Corner and L each show two modelled fits with checklists. Narrow and Sliver show **zero fitting designs** and two indicative studies hidden behind a closed toggle; Straddle is refused. All “fits” retain review rows. Universal two legally fitting designs is **not met**. |
+| Any plot shape | Partial | **Partial** | Public worker handled triangle, L, U, 48 corners, clockwise and counterclockwise. Drawn bow-tie gave clear crossing error; near-duplicate is rejected. Software rejects >100 corners; holes/parcel islands are unsupported. See B for worker-vs-browser distinctions. |
+| Accurate, visible rule effects, floor sums | Partial | **Partial, improved** | Two geometric toggles work. FAR and OSR have visible area bars but do **not** trim the 3D volume; this is honestly explained in UI, yet “each rule visibly changes it” remains unmet if read literally. Independent sums across 30 returned studies have zero reported discrepancy; this verifies model arithmetic, not legal GFA exclusions. |
+| Real 3D site | Partial | **Partial** | Frozen data: 390 OSM building footprints and 207 road ways; 2 heights from ONEP, 1 OSM tagged, 104 level-based estimates, 283 unknown 9 m placeholders. Legend distinguishes each class. Noble outline is approximate OSM, not a surveyed parcel. |
+| Live, no reload | Partial | **Partial** | Saved plots, vertex drag, road selection and width update without reload. Bow-tie/error removes old fit cards; rapid updates use a revision guard and 70 ms debounce. Building type cannot change. Offline editing after first load works, offline **reload fails**. |
+| Finished and smooth | Partial | **Partial, worse under throttle** | Normal CPU drag measured 59.1 fps / 53 ms release-to-KPIs; three 4× CPU runs measured **8.2, 7.3, 13.6 fps** and 684, 1,114, 308 ms respectively. First audit’s single 56.8 fps 4× result was not reliable. Slow-3G cold KPI readiness 21.1 s. Lighthouse layout shifts are large; see D. |
+
+Browser screenshots from the actual public build: [Noble](audit-evidence/final-live-noble.png), [Corner](audit-evidence/final-live-corner.png), [Narrow](audit-evidence/final-live-narrow.png), [L](audit-evidence/final-live-lshape.png), [Sliver](audit-evidence/final-live-sliver.png), [Straddle](audit-evidence/final-live-straddle.png), [drawn bow-tie](audit-evidence/final-live-bowtie.png), [4 m road](audit-evidence/final-live-width4.png), [390 px phone portrait](audit-evidence/final-phone-390.png), [phone landscape](audit-evidence/final-phone-landscape.png).
+
+## B. Break cases on the deployed build
+
+The six saved plots, drawn bow-tie, road widths 0/−1/text/4/80 and no road were exercised through the **public UI**. The 29-case harness calls the **actual deployed worker and public GeoJSON** from a browser, but does not pretend every synthetic shape was drawn by a person. Worker and data SHA-256 hashes matched local `dist`. The `/tool` UI uses that same worker. “Clear” means the person gets a useful result/error; “limited” means material caveats remain.
+
+| Case | Public result; person sees | Clarity |
+|---|---|---|
+| Noble saved | 4,842 m²; two modelled fits and checklists | Clear model result; review items remain |
+| Corner saved, two road edges | 3,900 m²; two modelled fits; can select/deselect each edge | Limited: one width shared; real corner conditions unresolved |
+| Narrow soi saved | 2,800 m²; no fit; two indicative studies collapsed | Clear failure; lower road/access and frontage remain UNVERIFIED |
+| L saved | 2,907 m²; two modelled fits | Clear model result |
+| Sliver saved | 880 m²; no fit; two indicative studies collapsed | Clear no-fit; clause-53 proxy unverified |
+| Zone Straddle saved | “This plot is 50% inside ย.10-2. Move or resize it…”; no cards | Clear |
+| Drawn bow-tie | “Plot edges cross. Move the affected vertex”; zero cards | Clear; old fit cards removed |
+| Triangle; U; 48 corners | Worker: triangle and U two modelled fits; 48 corners two indicative studies | UI drawing of these exact shapes **NOT TESTED**; 48 corners does not guarantee fit |
+| Clockwise / counterclockwise | Worker: same 4,800 m², two fits and identical totals | Clear worker result; UI winding test **NOT TESTED** |
+| Near-duplicate (<30 cm); dragged duplicate | Worker: explicit duplicate/short-edge error, no cards | UI display of these exact drags **NOT TESTED** |
+| 101 corners | Worker: explicit “over 100 corners” error | Software cap; “any plot shape” claim limited |
+| Tiny 64 m² | Valid plot, zero designs; blocker names conservative front space | Clear no-fit, legal reading UNVERIFIED |
+| Huge 40,000 m² plot | Valid plot, zero designs; road access blocker | Clear blocker, search not exhaustive |
+| Outside zone / beyond data | Worker: “0% inside ย.10-2”; zero designs | Outside-zone result clear; freehand off-data browser draw **NOT TESTED** |
+| No road | UI: no fit; asks to select public-road-facing edge | Clear |
+| Road width 0 | UI: no fit; asks for positive surveyed width | Clear |
+| Road width −1 or text | UI: visible numeric input error; worker rejects negative/NaN | Clear; browser numeric input empties text |
+| Road width 4 | UI: no fit; studies hidden | Clear |
+| Road width 80 | UI: two modelled fits | Model accepts boundary; 80 m is a software maximum, not proof of actual ROW |
+| Road width 100 | Worker rejects >80; browser UI has max constraint | Clear worker error; browser entry **NOT TESTED** |
+| Optional large-unit count 79, 80, 81 | Worker: two modelled fits in each; parking/EIA remain review | **80 is not a verified EIA cutoff**; this optional large-unit parameter is not total condo units |
+
+**Exact numeric branches:** direct source unit tests pass 22.99 m below high-rise, **23.00 m included**, 23.01 m included; 9,999.99 m² below extra-large, **10,000 m² included**, 10,000.01 m² included. Road access uses **10 m at exactly 30,000 m² counted GFA, 18 m only above 30,000**. These exact heights/GFAs cannot be entered through UI; they were tested directly in `tests/geometry-check.mjs`, and the deployed worker bundle matched the tested build hash. The 4,000 m² EIA usable-area threshold and complete 80-unit EIA determination are **NOT IMPLEMENTED**, shown as review. No threshold value is claimed as legal approval.
+
+## C. Numbers and Thai source
+
+| Public arithmetic check | Result |
+|---|---|
+| 29 deployed-worker cases | **29/29 returned expected case category**; 30 studies: 22 modelled fits, 8 indicative. Compared with local baseline: zero differences in error, rounded plot area or design count. |
+| Independent GFA, FAR, OSR, ground-open recalculation | Max discrepancy **0 m² GFA, 0 FAR, 0 percentage points OSR/open ground** in the stored full-precision worker results. [Public-worker audit script](scripts/audit-public-worker.mjs) and [29-case result](audit-evidence/public-worker-29.jsonl) document it. |
+| Hand rectangle on live worker | 80×60 = 4,800 m²; selected 12 m inset gives (80−24)×(60−24)=**2,016 m²** podium. A: 2,016×(10 floors+4 garage decks)=**28,224 m²**, 32 m roof ≤48 m road plane. B: 1,056×18 + 2,016×4=**27,072 m²**, 57.6 m roof ≤60 m plane. Live worker exact to m². [Full working](audit-evidence/hand-rectangle.md#phase-3-hand-check-same-60--80-m-rectangle-12-m-assumed-road). |
+
+Primary Thai texts were reopened for this final check; short source wording below is paraphrased where the printed PDF has broken glyph encoding. The UI’s **numbers and clause references match**, with these scope limits:
+
+| UI number | Thai primary clause and meaning | Match / risk |
+|---|---|---|
+| 6 m | [MR50 clause 7, replacing MR33 clause 4](https://www.baanwan.go.th/www/file/law/file7.52.pdf#page=3): outermost high-rise/extra-large building part must be at least 6.00 m from others’ plot lines or public roads. | **Value and class match.** BMA 52(6)/53 may add front-space conditions; UI labels that reading UNVERIFIED. |
+| 2× road distance | [BMA 2544 clause 49](https://webportal.bangkok.go.th/public/user_files_editor/76/law/tk24.pdf#page=14): height at any point ≤2× horizontal perpendicular distance to the opposite boundary of the nearest public road; includes an 80 m road exception. | **Ratio matches.** Worker uses selected mapped edge + entered assumed ROW as a proxy; not an exact surveyed legal line. UI says assumed ROW. |
+| FAR 8:1 | [2013 Bangkok plan clause 17(1)](https://webportal.bangkok.go.th/public/user_files_editor/76/law/tk10.pdf#page=37): ย.10 residential land total building floor area/site area ≤8:1. | **Value matches.** Garage inclusion/exclusions are UNVERIFIED; no FAR bonus modelled. |
+| OSR ≥4% | [Plan clause 17(2)](https://webportal.bangkok.go.th/public/user_files_editor/76/law/tk10.pdf#page=37): open area/total building area ≥4%; also at least half the open area permeable for trees. | **4% matches.** Permeability is a review item, not measured; 5% vehicle-area reserve is a software assumption. |
+| Residential open ground ≥30% | [BMA 2544 clause 52(1)](https://webportal.bangkok.go.th/public/user_files_editor/76/law/tk24.pdf#page=15): residential building open space ≥30/100 of land. | **Value matches.** Calculated from model podium, not survey. |
+
+Software choices displayed as assumptions or kept out of legal rule rows: 3.2 m conceptual floor height; 12 m/3 m conservative lower-class study insets; extra footprint inset search steps; 5% site-area vehicle reserve; 32 m² per indicative garage stall; 100-corner and <30 cm edge validity guards; minimum viable component/plate size; max 80 m entered width; 70 ms debounce; 9 m height placeholder for unknown neighbors. The 12 m figure can coincide with an ordinance front-space branch, but this particular study inset and its application are **UNVERIFIED**, not a settled law. Parking decks count in the model GFA. Detailed legal and software-choice ledger remains in `RESEARCH.md`.
+
+## D. Speed and phones
+
+One Lighthouse run per surface, with one home-mobile repeat because results varied. Scores are performance/accessibility/best practices/SEO, not a blanket usability score:
+
+| Public page | Lighthouse scores | Measured top three problems |
+|---|---|---|
+| Landing mobile | **54 / 100 / 81 / 100** (repeat perf **57**) | Main-thread blocking varied wildly: TBT **10,350 ms**, repeat 740 ms; repeat CLS **0.821** from rolling text; Speed Index 9.4 s in first run. FCP 1.5 s, LCP 3.2 s first run. |
+| Landing desktop | **75 / 100 / 81 / 100** | CLS **0.937**, including hero and rolling letters; 1,847 KiB transfer; best-practices 81 because the host-injected Cloudflare challenge script uses deprecated browser APIs. FCP/LCP 0.6 s, TBT 0. |
+| Tool mobile | **58 / 100 / 81 / 100** | CLS **0.421** largely from content/footer moving after results; TBT **1,040 ms** with 497/317/163/128 ms MapLibre tasks; 266 KiB unused JS. FCP/LCP 1.0 s. |
+| Tool desktop | **90 / 100 / 81 / 100** | CLS **0.191** from async content/footer; TBT 110 ms and MapLibre long tasks; 251 KiB unused JS. FCP/LCP 0.4 s. Best-practices failure also reports missing source map on large MapLibre JS. |
+
+Cold `/tool` with cache disabled, 400 ms RTT and 50 kB/s download: KPIs ready **21.086 s**; map markers then visible. Largest transferred resources: MapLibre JS 282,927 B, buildings 152,526 B, Three JS 130,586 B, roads 70,633 B, worker 61,932 B, ariMap 52,224 B. Workspace shell appears earlier than the 3D map. Two source videos are native 720p; removing unpublished 1080p upscales reduced *the unpublished first polish pass* hero video+poster first-load bytes by 1,733,398 B. The prior public repo never held those 1080p files, so this was **not** a public-repo shrink.
+
+Chrome 158 headless on Windows, ANGLE NVIDIA RTX 4060 Laptop GPU, reported 7 hardware threads: normal CPU marker drag **59.1 fps**, 53 ms release-to-number. At 4× slowdown three runs: **8.17 / 7.32 / 13.56 fps**, **684 / 1,114 / 308 ms**. This fails a strong “smooth on normal laptop under load” claim. The first audit’s single 56.8 fps throttled run was misleading.
+
+Emulated phone viewports **360×800, 390×844, 430×932 portrait; 800×360, 844×390, 932×430 landscape**: map first, no sideways document scroll, map DPR ≤1.5, visible actionable controls ≥44 px. In CDP touch emulation at 390×844, finger drag changed Noble 4,842→4,642 m² with page scroll 0; pinch changed two-finger separation 90→156 px, so map zoom gesture remained active. A simulated WebGL failure showed “The 3D map could not start…” and Retry restored canvas and 17 plot markers. **All phone/touch tests used emulation; zero real devices tested.**
+
+With the already loaded page forced offline, width editing still recalculated two fits. **Offline reload failed** with Chrome network error: no service-worker/offline shell.
+
+## E. Deployment and robustness
+
+| Check | Result |
+|---|---|
+| Live open without login | **Pass** — fresh isolated profile opened landing and `/tool`; public GitHub repo returned 200 without authentication. A second independent network was **NOT TESTED**. |
+| Deep links | **Pass** — `/tool` and `/legal` return 200 and render correctly on direct open. |
+| Typo URL custom 404 | **Fail** — host returns HTTP 404 with **zero-byte body**; app’s `NotFound` component is never served for an unknown path. |
+| Fresh public clone | **Pass** — `git clone --depth 1`, `npm ci` (71 packages, zero reported vulnerabilities), `npm test`, `npm run build`, and 29-case audit completed. Vite reports expected >500 kB MapLibre/Three chunk warning; build is successful. |
+| README for stranger | **Pass for commands/limits** — run, build, test, audit, source provenance and rights caveats are stated. Code has **no declared licence**. BMA data/ONEP record reuse rights remain UNVERIFIED. |
+| Repo size/history | **Reasonable but not tiny** — 128 tracked files, 18.88 MiB total current blob content; all reachable history blobs 21.95 MiB, largest 2.02 MB, loose Git object store 15.30 MiB. No 1080p upscales in reachable history. |
+| Console and outside runtime API | **Pass for this run** — clean tool session had no console/page errors. Lighthouse network log contained 19 same-origin requests and one non-network/internal record; no application request to an outside API. OSM attribution is a link, not an API fetch. |
+
+## F. Secrets and transcript sharing
+
+The redacted scanner checked **191 local worktree/build files, 193 reachable history blobs, commit messages and local Git config** with a fingerprint of the known access key plus token/credential patterns: **zero matches**. A separate fetch of **36 deployed public build files** found **zero** exact-key or token-pattern matches. Neither scan printed the key. This is a pattern scan, not proof that no novel secret format exists.
+
+I created a Codex read-only snapshot and opened it in a **new logged-out browser profile**. The visible snapshot includes user/assistant text, reasoning-summary buttons and file-change entries. It did **not** show original tool calls, command text, tool inputs or outputs. Its rendered text had **no exact match** for the private 32-character key. [Official Codex share guidance](https://learn.chatgpt.com/docs/use-chatgpt) says those original tool items are excluded, but messages, images, paths and diffs may appear; it also says to inspect the shared view. I did **not** expand and inspect every historical file diff or test a separate raw transcript export. **A raw transcript/export may include the earlier key-bearing tool result; do not treat it as safe without inspection and redaction/rotation.** The read-only snapshot itself is an immutable public-link copy on this personal-account flow; do not use it as a substitute for the required raw first research sessions.
+
+## G. Reviewer criteria and submission readiness
+
+| Reviewer criterion | Evidence now | Thin/missing |
+|---|---|---|
+| Thinking | `RESEARCH.md` primary-source ledger, zone and site choice, projected geometry, 29 adversarial cases, calibration caveat. | Legal clause-53 and GFA/parking readings unverified; no survey; zoning/road edge proxy. |
+| Working with AI | This chat’s iteration trail, code/decision history and corrected `MISSED.md`; logged-out read-only snapshot tested. | Raw **first research sessions** have not been packaged or key-reviewed; candidate must explain their own AI workflow. |
+| Execution | Public 3D tool, static real-site snapshot, live controls, independent area check, fresh build. | Fixed condo type/zone, fits not universal, severe throttled drag/CLS, 21 s slow-3G readiness, offline reload/404 defects. |
+| Decisions and writing | `DECISIONS.md`, `MISSED.md`, `RESEARCH.md`, `README.md`, this audit. | Candidate one-pager and personal answers are deliberately not written here. |
+
+| Seven required doc parts | Readiness |
+|---|---|
+| 1. Live link | **Real** — public tool, clean-profile checked. |
+| 2. Repo | **Real** — [public GitHub](https://github.com/BRGOVIND/ari-plot-intelligence-bangkok), fresh clone checked. Audit-doc changes after deployment may be a later docs-only commit. |
+| 3. One-pager | **Candidate-owned; empty here.** |
+| 4. Raw first research/AI transcripts | **Not packaged/verified.** Earlier tool result exposed private key; raw export needs inspection. Read-only snapshot does not show tool output and may not satisfy “raw.” |
+| 5. Candidate setup | **Candidate-owned; empty here.** |
+| 6. Candidate best project | **Candidate-owned; empty here.** |
+| 7. Candidate about me | **Candidate-owned; empty here.** |
+
+`check_submission` requires a receipt ID from an actual submission. No submission/receipt exists, so it was **not called**. `submit_application` was **never called**. When the candidate chooses to submit, the MCP call requires the candidate’s exact name/email, phone, current city, Bangalore/hybrid answer, public GitHub and LinkedIn URLs, résumé URL, single seven-part doc URL, live and repo URLs, plus optional personal links/note. The candidate must open the doc, résumé, repo and live tool in a private window first, inspect any shared transcript logged out, and ensure any raw export omits/rotates the exposed key. I did not write the candidate’s one-pager, setup, best-project or about text.
+
+## Ranked remaining problems
+
+| Rank | Problem | Rough fix time / dependency | First five minutes? |
+|---|---|---|---|
+| 1 | Clause 52(6)/53 frontage, actual road/plot survey, legal GFA and parking capacity remain unverified. “Modelled fit” is not a permit fit. | External domain/survey review, **days+**, not safely fixable by code alone | Reviewer sees UNVERIFIED labels immediately |
+| 2 | Building type fixed to condo; two fitting designs not always possible; arbitrary legal plot claim limited. | Building-type architecture/rules **1–3 days+**; fit availability depends on parcel | Condo-only and no-fit saved cards obvious |
+| 3 | 4× CPU drag **7–14 fps**, 21.1 s slow-3G ready, large Lighthouse CLS. | Performance trace/repair **3–8 h** for focused improvements, re-test needed | Jank on modest device and hero shifts likely visible |
+| 4 | Only setback and height plane visibly alter 3D shape; FAR/OSR are budget bars. | Geometry visualization design **4–8 h**; law itself constrains area rather than a roof plane | Reviewer sees two toggles/bars |
+| 5 | Unknown path serves blank host 404; offline reload fails. | 404 **15–45 min** with host route config; offline shell **1–3 h** | 404 only if probed |
+| 6 | Most heights estimated/unknown; approximate OSM plot and one shared assumed ROW. | Better data/survey **days+** | Legend and Known limits visible |
+| 7 | BMA/ONEP/media redistribution permissions and code licence unresolved. | Rights decision/licence **external review** | README exposes it |
+
+**Facts for candidate’s own “what’s still wrong” text:** condo only; Ari ย.10-2 only; one assumed width across selected roads; no surveyed ROW or cadastral plot; clause-53 proxy calibrated to two Noble footprints with small margins and is not independent validation; counted GFA includes assumed garage decks; legal floor-area exclusions, parking layout and 52(6)/53 interpretation UNVERIFIED; 387/390 surrounding heights are estimated/placeholder; no individual floor plates or EIA/permit result; indicative studies are not fits; two fits not universal; high CPU slowdown makes drag janky; slow 3G cold ready about 21 s; offline reload and custom public 404 fail. This is a fact list, **not candidate prose**.
+
+**Double-check myself:** Run a real low-spec phone, not just an emulator; have a Thai building-law specialist check the still-ambiguous ordinance/ROW interpretation and rights; inspect every diff and raw export before sharing; repeat Lighthouse/drag tracing on a second machine because home TBT and CLS readings varied. The public Site source is at the deployed product commit; any subsequent audit-only GitHub commit does not change the deployed Site.

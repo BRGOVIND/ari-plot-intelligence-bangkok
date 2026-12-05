@@ -1,5 +1,7 @@
 // Read-only slow-network reload of the open audit page; restores CDP conditions.
-const tabs=await(await fetch('http://127.0.0.1:51343/json/list')).json();
+const cdpUrl=process.env.ARI_CDP_URL;
+if(!cdpUrl)throw Error('ARI_CDP_URL is required');
+const tabs=await(await fetch(`http://127.0.0.1:${new URL(cdpUrl).port}/json/list`)).json();
 const page=tabs.find(t=>t.type==='page'&&t.url.endsWith('/tool'));
 if(!page)throw Error('Audit page not open');
 const ws=new WebSocket(page.webSocketDebuggerUrl);
