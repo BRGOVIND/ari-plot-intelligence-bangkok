@@ -3,10 +3,20 @@ import {T} from './T';
 import { useEffect, useRef, useState } from 'react';
 import { calculate } from './api';
 import type { AriMap, MapMode, MapView } from './ariMap';
-import { inputFromFeature, loadSiteData, type SiteData } from './siteData';
+import { inputFromFeature, loadSiteData, type Feature, type SiteData } from './siteData';
 import type { Design, GeometryResult, PlotInput } from './types';
 
 const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+const phoneLayout = () => matchMedia('(max-width: 820px), (max-height: 500px) and (orientation: landscape)').matches;
+function PlotPreview({feature}: {feature: Feature}) {
+  const ring = (feature.geometry.coordinates[0] as number[][]).slice(0, -1);
+  const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const dx = maxX - minX || 1, dy = maxY - minY || 1;
+  const scale = Math.min(52 / dx, 32 / dy);
+  const points = ring.map(([x, y]) => `${(32 + (x - (minX + maxX) / 2) * scale).toFixed(1)},${(20 - (y - (minY + maxY) / 2) * scale).toFixed(1)}`).join(' ');
+  return <svg viewBox="0 0 64 40" aria-hidden="true"><polygon points={points}/></svg>;
+}
 function BudgetLine({label, used, allowed, reverse = false}: {label: string; used: number; allowed: number; reverse?: boolean}) {
   const percent = allowed > 0 ? Math.min(100, 100 * used / allowed) : 0;
   const bad = reverse ? used < allowed : used > allowed;
@@ -59,6 +69,10 @@ export function Tool() {
   const [working, setWorking] = useState(false);
   const [roadWidthDraft, setRoadWidthDraft] = useState('30');
   const [roadWidthError, setRoadWidthError] = useState('');
+  const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [mapAttempt, setMapAttempt] = useState(0);
+  const [mapFailure, setMapFailure] = useState(false);
+  const drawBackup = useRef<{input: PlotInput; saved: string} | null>(null);
 
   useEffect(() => {
     if (location.hash === '#known-limits') requestAnimationFrame(() => document.getElementById('known-limits')?.scrollIntoView());
@@ -66,16 +80,21 @@ export function Tool() {
 
   useEffect(() => {
     let disposed = false;
+    setLoading(true); setMapFailure(false);
     Promise.all([loadSiteData(), import('./ariMap')]).then(([site, { AriMap }]) => {
       if (disposed || !root.current) return;
       data.current = site;
-      map.current = new AriMap(root.current, site, setInput, () => { if (!disposed) setLoading(false); });
-      const first = inputFromFeature(site.plots.features.find(f => f.properties.id === 'noble-around-ari') || site.plots.features[0], site.zones);
+      root.current.replaceChildren();
+      map.current = new AriMap(root.current, site, setInput,
+        () => { if (!disposed) { setLoading(false); setMapFailure(false); } },
+        () => { if (!disposed) { setLoading(false); setMapFailure(true); } },
+        next => { if (!disposed) { setInput(next); setMode('edges'); setError(''); } });
+      const first = input || inputFromFeature(site.plots.features.find(f => f.properties.id === 'noble-around-ari') || site.plots.features[0], site.zones);
       map.current.setInput(first, true);
       setInput(first); setRoadWidthDraft(String(first.roadWidthM));
-    }).catch(e => { if (!disposed) { setError(String(e?.message || e)); setLoading(false); } });
+    }).catch(() => { if (!disposed) { setLoading(false); setMapFailure(true); } });
     return () => { disposed = true; map.current?.destroy(); map.current = undefined; };
-  }, []);
+  }, [mapAttempt]);
 
   useEffect(() => {
     if (!input || mode === 'draw' || roadWidthError) { setWorking(false); return; }
@@ -101,12 +120,14 @@ export function Tool() {
     const site = data.current;
     const feature = site?.plots.features.find(f => f.properties.id === id);
     if (!site || !feature) return;
+    drawBackup.current = null;
     const next = inputFromFeature(feature, site.zones);
     ++revision.current;
     setRoadWidthDraft(String(next.roadWidthM)); setRoadWidthError('');
     setSaved(id); setMode('normal'); setView(0); setResult(null); setError('');
     map.current?.setMode('normal'); map.current?.setView(0); map.current?.setResult(undefined);
     map.current?.setInput(next, true); setInput(next);
+    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }
   function update(patch: Partial<PlotInput>) {
     if (!input) return;
@@ -129,20 +150,35 @@ export function Tool() {
     if (!input) return;
     if (mode === 'draw') {
       if (input.coordinates.length < 3) { setError('Add at least three corners before finishing the plot.'); return; }
-      setMode('normal'); map.current?.setMode('normal'); setError(''); setInput({ ...input });
+      map.current?.finishDrawing();
       return;
     }
+    drawBackup.current = { input, saved };
     const next: PlotInput = { id: 'drawn', coordinates: [], roadEdges: [], roadWidthM: input.roadWidthM,
       largeUnitCount: input.largeUnitCount, sourceNote: 'User-drawn boundary and road width need survey.', zonePolygons: input.zonePolygons };
     ++revision.current;
     setSaved('drawn'); setMode('draw'); setView(0); setResult(null); setError(''); setWorking(false);
     map.current?.setMode('draw'); map.current?.setView(0); map.current?.setResult(undefined); map.current?.setInput(next);
     setInput(next);
+    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  }
+  function undoDraw() {
+    if (mode !== 'draw' || !input?.coordinates.length) return;
+    const next = { ...input, coordinates: input.coordinates.slice(0, -1) };
+    map.current?.updateInput(next); setInput(next); setError('');
+  }
+  function cancelDraw() {
+    const backup = drawBackup.current;
+    if (!backup) return;
+    drawBackup.current = null;
+    setSaved(backup.saved); setInput(backup.input); setMode('normal'); setError('');
+    map.current?.setMode('normal'); map.current?.setInput(backup.input, true);
   }
   function toggleEdges() {
     if (!input || mode === 'draw') return;
     const next = mode === 'edges' ? 'normal' : 'edges';
     setMode(next); map.current?.setMode(next);
+    if (next === 'edges' && phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }
   function chooseView(next: MapView) { setView(next); map.current?.setView(next); }
   function toggleEnvelope(part: 'setback' | 'height') {
@@ -170,15 +206,17 @@ export function Tool() {
     <Checklist design={d} result={result}/>
   </article>);
 
-  return <main id="main" className="tool"><aside className="panel"><h1><T en="Plot workspace"/></h1>
-    <label><T en="Saved plot"/><select value={saved} onChange={e => selectPlot(e.target.value)} disabled={!plots.length}>
-      {saved === 'drawn' && <option value="drawn">New drawn plot</option>}
-      {plots.map(f => <option key={f.properties.id} value={f.properties.id}>{f.properties.label} · {f.properties.source?.includes('synthetic') ? 'test' : 'real'}</option>)}
-    </select></label>
+  return <main id="main" className="tool"><aside className={`panel ${mobileControlsOpen ? 'mobile-open' : ''}`}>
+    <button type="button" className="mobile-panel-toggle" aria-expanded={mobileControlsOpen} aria-controls="plot-controls" onClick={() => setMobileControlsOpen(open => !open)}>Plot controls <span>{plots.find(f => f.properties.id === saved)?.properties.label || 'New plot'}</span></button>
+    <div id="plot-controls" className="panel-inner"><h1><T en="Plot workspace"/></h1>
+    <ol className="workspace-steps" aria-label="How to use the tool"><li className={!input || mode === 'draw' ? 'current' : ''}>Pick or draw</li><li className={mode === 'edges' || (input && !input.roadEdges.length && mode !== 'draw') ? 'current' : ''}>Mark road side</li><li className={mode === 'normal' && !!input?.roadEdges.length ? 'current' : ''}>Read results</li></ol>
+    <div className="plot-picker" role="group" aria-label="Saved plots">{plots.map(f => <button key={f.properties.id} type="button" className={`plot-card ${saved === f.properties.id ? 'active' : ''}`} aria-pressed={saved === f.properties.id} onClick={() => selectPlot(f.properties.id)}><PlotPreview feature={f}/><span><b>{f.properties.label}</b><small>{f.properties.source?.includes('synthetic') ? `Stress test: ${String(f.properties.label).toLowerCase()}` : 'Real plot · mapped outline'}</small></span></button>)}</div>
+    {saved === 'drawn' && <p className="context">New drawn plot · boundary needs survey</p>}
     <p className="context">{saved === 'drawn' ? 'User-drawn study site · boundary needs survey' : isSynthetic ? 'Synthetic geometry stress case · not a cadastral plot' : 'Real condo precedent · approximate mapped boundary'}</p>
     <div className="row"><button className="btn ghost" type="button" onClick={toggleDraw} disabled={!input}>{mode === 'draw' ? 'Finish plot' : <T en="Draw plot"/>}</button>
       <button className={`btn ghost ${mode === 'edges' ? 'active' : ''}`} type="button" onClick={toggleEdges} disabled={!input || mode === 'draw'}>{mode === 'edges' ? 'Done picking' : <T en="Pick road edges"/>}</button></div>
-    <p className="mode-hint">{mode === 'draw' ? `${input?.coordinates.length || 0} corners placed. Click on the map to add corners, then finish.` : mode === 'edges' ? 'Click a plot boundary segment to toggle its road frontage role.' : 'Drag a plot vertex to edit it. Analysis updates as you move.'}</p>
+    {mode === 'draw' && <div className="draw-actions"><button type="button" onClick={undoDraw} disabled={!input?.coordinates.length}>Undo last corner</button><button type="button" onClick={cancelDraw}>Cancel drawing</button></div>}
+    <p className="mode-hint">{mode === 'draw' ? `${input?.coordinates.length || 0} corners placed. Tap to add; tap the first corner or Finish plot to close.` : mode === 'edges' ? `${input?.roadEdges.length || 0} road sides marked. Tap a plot boundary segment to change this.` : 'Drag a plot vertex to edit it. Analysis updates as you move.'}</p>
     <label><T en="Road width assumption"/><select value={widths.some(x => x.value === input?.roadWidthM) ? input?.roadWidthM : 'custom'} onChange={e => e.target.value !== 'custom' && update({ roadWidthM: Number(e.target.value) })} disabled={!input}>
       {widths.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}<option value="custom" disabled>Custom width (edit below)</option>
     </select></label>
@@ -186,9 +224,11 @@ export function Tool() {
     <label><T en="Condo units ≥ 60 m² (optional)"/><input type="number" min="0" value={input?.largeUnitCount ?? ''} onChange={e => update({ largeUnitCount: e.target.value === '' ? null : Number(e.target.value) })} disabled={!input}/></label>
     <p className="note"><T en="Select frontage by plot edge, not by road name. One assumed right-of-way width applies to all selected edges until survey."/></p>
     <p className="context">Ari zone ย.10-2 · FAR 8 · OSR 4% · geometry in EPSG:32647 metres.</p>
-  </aside>
+  </div></aside>
   <section className="stage"><div className="map-shell"><div id="map-root" className="map" ref={root} aria-label="3D Ari plot feasibility map"/>
+    {mode === 'draw' && <div className="draw-map-hint">Tap to add corners · tap first corner, double-click, or Finish plot to close</div>}
     {loading && <div className="map-loading" role="status">Loading 3D map and local site data…</div>}
+    {mapFailure && <div className="map-failure" role="alert"><p>The 3D map could not start on this device.</p><button type="button" onClick={() => setMapAttempt(n => n + 1)}>Retry map</button></div>}
     <div className="map-tools" role="group" aria-label="3D view">
       <button type="button" className={view === 0 ? 'active' : ''} onClick={() => chooseView(0)} disabled={!result}>{result?.envelopeBasis === 'lower-unverified' ? 'Conservative envelope (UNVERIFIED)' : <T en="Allowed envelope (assumed road width)"/>}</button>
       <button type="button" className={view === 1 ? 'active' : ''} onClick={() => chooseView(1)} disabled={!result?.designs.some(d => d.variant === 'A')}>{fitCount ? <T en="Concept A"/> : 'Indicative A'}</button>

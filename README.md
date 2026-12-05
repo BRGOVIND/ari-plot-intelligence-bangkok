@@ -32,7 +32,7 @@ npm run build
 
 The clipped runtime package has 390 building footprints and 207 road ways. `research-evidence/manifest.json` records snapshot URLs, retrieval time and SHA-256 hashes. `research-evidence/build-context.py` rebuilds the runtime GeoJSON from the frozen source files. Source clauses and uncertainty are in [RESEARCH.md](RESEARCH.md).
 
-**Code licence:** none declared: this repository has no `LICENSE` file. Public visibility does not grant reuse rights. The interface media came with the supplied UI package; their original sources and redistribution rights are **UNVERIFIED**.
+**Code licence:** none declared: this repository has no `LICENSE` file. Public visibility does not grant reuse rights. The river and airport background clips were supplied for this assignment at native 720p; their original provenance and licence were not stated. Only 720p encodes are included. Still-image sources and redistribution rights are **UNVERIFIED**.
 
 ## Checks
 

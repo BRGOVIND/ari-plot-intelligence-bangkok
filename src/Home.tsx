@@ -1,12 +1,18 @@
 import {T} from './T';
-import {Fragment,useEffect,useRef,type CSSProperties}from 'react'
+import {Fragment,useEffect,useRef,useState,type CSSProperties}from 'react'
 import {Link}from './router'
 import {loadTool}from './pages'
 const GH='https://github.com/BRGOVIND'
 const words=['What','can','this','plot','become?']
-function Vid({n,cls}:{n:number;cls?:string}){const r=useRef<HTMLVideoElement>(null)
- useEffect(()=>{const v=r.current!;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const io=new IntersectionObserver(([e])=>{e.isIntersecting?v.play().catch(()=>{}):v.pause()},{threshold:.1});io.observe(v);return()=>io.disconnect()},[])
- return <video ref={r} aria-hidden="true" tabIndex={-1} className={cls} muted loop playsInline preload="metadata" poster={`/media/clip${n}.jpg`} src={`/media/clip${n}.mp4`}/>}
+function Vid({n,cls}:{n:number;cls?:string}){const r=useRef<HTMLVideoElement>(null),visible=useRef(false),[near,setNear]=useState(false)
+ const allowed=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData
+ useEffect(()=>{const v=r.current!;if(!allowed){v.pause();return}
+  const load=new IntersectionObserver(([e])=>{if(e.isIntersecting){setNear(true);load.disconnect()}},{rootMargin:n===1?'0px':'500px'});
+  const play=new IntersectionObserver(([e])=>{visible.current=e.isIntersecting;if(e.isIntersecting&&v.src)v.play().catch(()=>{});else v.pause()},{threshold:.1});
+  load.observe(v);play.observe(v);return()=>{load.disconnect();play.disconnect();v.pause()}
+ },[allowed,n]);
+ useEffect(()=>{if(near&&allowed&&visible.current)r.current?.play().catch(()=>{})},[near,allowed]);
+ return <video ref={r} aria-hidden="true" tabIndex={-1} className={cls} muted loop playsInline preload={near&&allowed?'metadata':'none'} poster={n===1||!allowed||near?`/media/clip${n}.jpg`:undefined} src={near&&allowed?`/media/clip${n}-720.mp4`:undefined}/>}
 function Count({to,suffix=''}:{to:number;suffix?:string}){const r=useRef<HTMLSpanElement>(null)
  useEffect(()=>{const el=r.current!;const io=new IntersectionObserver(([e])=>{if(!e.isIntersecting)return;io.disconnect();const t0=performance.now()
   const f=(t:number)=>{const k=Math.min(1,(t-t0)/1400);el.textContent=Math.round(to*(1-Math.pow(1-k,3))).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')+suffix;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});io.observe(el);return()=>io.disconnect()},[to,suffix])

@@ -47,13 +47,30 @@ export class AriMap {
   private ready = false;
   private onEdit: (input: PlotInput) => void;
 
-  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput) => void, onReady: () => void) {
+  constructor(container: HTMLElement, private data: SiteData, onEdit: (input: PlotInput) => void, onReady: () => void, onFailure: () => void, private onFinishDraw: (input: PlotInput) => void) {
     this.onEdit = onEdit;
+    const phone = matchMedia('(max-width: 820px), (max-height: 500px) and (orientation: landscape)').matches;
     this.map = new maplibregl.Map({ container, style, center: [100.5446, 13.778], zoom: 16.4, pitch: 43, bearing: 25,
-      canvasContextAttributes: { antialias: true }, attributionControl: false, maxZoom: 20, minZoom: 14,
+      canvasContextAttributes: { antialias: !phone }, pixelRatio: phone ? Math.min(devicePixelRatio || 1, 1.5) : undefined,
+      attributionControl: false, maxZoom: 20, minZoom: 14,
       maxBounds: [[100.5395, 13.7745], [100.549, 13.7815]] });
+    this.map.on('error', () => { if (!this.ready) onFailure(); });
+    this.map.getCanvas().addEventListener('webglcontextlost', event => { event.preventDefault(); onFailure(); }, { once: true });
     this.map.doubleClickZoom.disable();
     this.map.on('click', event => this.handleClick([event.lngLat.lng, event.lngLat.lat]));
+    this.map.on('dblclick', event => {
+      if (this.mode !== 'draw' || !this.input) return;
+      event.preventDefault();
+      const points = this.input.coordinates;
+      if (points.length > 3) {
+        const a = this.map.project(points[points.length - 1]), b = this.map.project(points[points.length - 2]);
+        if (Math.hypot(a.x - b.x, a.y - b.y) < 18) {
+          this.input = { ...this.input, coordinates: points.slice(0, -1) };
+          this.refreshPlot();
+        }
+      }
+      this.finishDrawing();
+    });
     this.map.on('load', () => { this.addLayers(); this.ready = true; this.refreshAll(); this.fitPlot(); onReady(); });
   }
 
@@ -140,6 +157,10 @@ export class AriMap {
   private handleClick(coord: LngLat): void {
     if (!this.input) return;
     if (this.mode === 'draw') {
+      if (this.input.coordinates.length >= 3) {
+        const a = this.map.project(this.input.coordinates[0]), b = this.map.project(coord);
+        if (Math.hypot(a.x - b.x, a.y - b.y) <= 22) { this.finishDrawing(); return; }
+      }
       this.input = { ...this.input, coordinates: [...this.input.coordinates, coord] };
       this.refreshPlot(); this.onEdit(this.input);
     } else if (this.mode === 'edges' && this.input.coordinates.length > 2) {
@@ -152,6 +173,11 @@ export class AriMap {
         this.refreshPlot(); this.onEdit(this.input);
       }
     }
+  }
+  finishDrawing(): void {
+    if (!this.input || this.mode !== 'draw' || this.input.coordinates.length < 3) return;
+    this.setMode('edges');
+    this.onFinishDraw(this.input);
   }
   setInput(input: PlotInput, fit = false): void {
     this.input = input; this.refreshAll(); if (fit) this.fitPlot();
@@ -166,8 +192,9 @@ export class AriMap {
   fitPlot(): void {
     if (!this.ready || !this.input || this.input.coordinates.length < 3) return;
     const xs = this.input.coordinates.map(p => p[0]), ys = this.input.coordinates.map(p => p[1]);
+    const shortLandscape = matchMedia('(max-height: 500px) and (orientation: landscape)').matches;
     this.map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
-      { padding: { top: 80, right: 70, bottom: 75, left: 70 }, maxZoom: 18.4, duration: 600 });
+      { padding: shortLandscape ? { top: 110, right: 80, bottom: 110, left: 80 } : { top: 80, right: 70, bottom: 75, left: 70 }, maxZoom: shortLandscape ? 17.2 : 18.4, duration: 600 });
   }
   resize(): void { this.map.resize(); }
   destroy(): void { this.markers.forEach(m => m.remove()); this.map.remove(); }

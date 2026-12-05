@@ -1,4 +1,4 @@
-import {T} from './T';
+import {RollEnabled,T} from './T';
 import {useEffect,lazy,Suspense} from 'react'
 import {Link,usePath} from './router'
 import {Home} from './Home'
@@ -25,9 +25,9 @@ export function App(){
  useEffect(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15})
   document.querySelectorAll('[data-r]').forEach(n=>io.observe(n));return()=>io.disconnect()},[p])
  const page=p==='/'?<Home/>:p==='/tool'?<Tool/>:p==='/legal'?<Legal/>:<NotFound/>
- return <><a className="skip" href="#main"><T en="Skip to content"/></a><div className="bar" aria-hidden/>
+ return <RollEnabled.Provider value={p==='/'}><a className="skip" href="#main"><T en="Skip to content"/></a><div className="bar" aria-hidden/>
  <header className="nav"><Link to="/" className="logo"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M6 26 16 6l10 20h-5l-5-10-5 10z" fill="currentColor"/></svg>Ari<span><T en="Plot Intelligence"/></span></Link>
   <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}><T en="Tool"/></Link><a href="/#about"><T en="About"/></a><Link to="/legal" onIntent={loadLegal}><T en="Legal"/></Link></nav></header>
  <Suspense fallback={<div className="load" role="status" aria-label="Loading"/>}>{page}</Suspense>
  <footer className="foot"><div><b><T en="Ari Plot Intelligence"/></b><p><T en="A General Machines assignment build by BRGOVIND. Not affiliated with General Machines, Silicon Bricks or the Bangkok Metropolitan Administration."/></p></div>
-  <div><a href="/tool#known-limits"><T en="Known limits"/></a><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></>}
+  <div><a href="/tool#known-limits"><T en="Known limits"/></a><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></RollEnabled.Provider>}
