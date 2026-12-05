@@ -1,5 +1,9 @@
 # Ari Plot Intelligence
 
+## Try this in 2 minutes
+
+Open `/tool`. Pick Noble Around Ari and drag a corner. Set road width to 4 m and read the result. Draw a bow-tie to see the crossing-edge error. Toggle the setback footprint and road-height plane, then read Known limits below the map.
+
 A browser-based condominium massing study for one Bangkok planning subzone: Ari ย.10-2. Draw or choose a plot, select its road-facing edges and an assumed road width, then inspect a 3D setback and road-height envelope, area budgets and up to two concepts with rule checks. Some plots produce only indicative studies or no concepts. This is not a permit check.
 
 ## Run

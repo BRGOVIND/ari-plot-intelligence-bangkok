@@ -1,8 +1,9 @@
 # Submission facts
 
-- Live tool: https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site/tool
+- Intended final live tool: https://ari-plot-intelligence-bangkok.vercel.app/tool (verify after this round's deployment)
+- Earlier Sites link: https://ari-plot-intelligence-brgovind-2026.lifedesignkerala.chatgpt.site/tool
 - Public repo: https://github.com/BRGOVIND/ari-plot-intelligence-bangkok
-- Deployed source commit: `698c3974cb7184524df654b5b31d5582cda23d31` (Site version 12). This file was added after that deployment; use `git rev-parse HEAD` for the latest documentation commit.
+- Earlier Sites version 12 source commit: `698c3974cb7184524df654b5b31d5582cda23d31`. For the final Vercel source commit, use `git rev-parse HEAD` after checkout; this file cannot include its own commit hash.
 - Landing CLS, local Lighthouse mobile/desktop: 0.769729/0.804670 before; 0/0 after step 2. The later slow-3G cold probe after step A measured 0.00156 once fonts loaded.
 - Tool CLS, local Lighthouse mobile/desktop: 0.001944/0.190805 before; 0.001663/0.000969 after step 2. Earlier public mobile CLS was 0.421; no identical public Lighthouse repeat after this deployment.
 - Four-times CPU drag, three local desktop runs: 5.6–5.7 fps before; 32.5–58.2 fps after. One extra instrumented run was 25.7 fps. Release-to-number times: 799–1,101 ms before; 272–786 ms after (extra instrumented run: 1,854 ms).
