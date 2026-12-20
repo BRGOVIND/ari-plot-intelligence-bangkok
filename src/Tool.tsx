@@ -1,7 +1,8 @@
 import {Checklist} from './Checklist';
+import { PlotGuide } from './PlotGuide';
 import {T} from './T';
 import { useEffect, useRef, useState } from 'react';
-import { calculate } from './api';
+import { AnalysisError, calculate } from './api';
 import type { AriMap, MapMode, MapView } from './ariMap';
 import { inputFromFeature, loadSiteData, type Feature, type SiteData } from './siteData';
 import type { Design, GeometryResult, PlotInput } from './types';
@@ -55,6 +56,7 @@ function RulesPanel() {
 export function Tool() {
   const root = useRef<HTMLDivElement>(null);
   const mapShell = useRef<HTMLDivElement>(null);
+  const guide = useRef<HTMLDialogElement>(null);
   const map = useRef<AriMap>();
   const data = useRef<SiteData>();
   const revision = useRef(0);
@@ -65,7 +67,14 @@ export function Tool() {
   const [showSetback, setShowSetback] = useState(true);
   const [showHeightPlane, setShowHeightPlane] = useState(true);
   const [result, setResult] = useState<GeometryResult | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | AnalysisError>('');
+  const [attempt, setAttempt] = useState(0);
+  const analysisFailed = error instanceof AnalysisError;
+  const errorText = analysisFailed ? 'Analysis stopped. Your plot is unchanged. Try again.' : error;
+  const retry = analysisFailed && <button type="button" className="primary" onClick={() => {
+    setError('');
+    setAttempt(n => n + 1);
+  }}>Retry analysis</button>;
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
   const [roadWidthDraft, setRoadWidthDraft] = useState('30');
@@ -85,7 +94,7 @@ export function Tool() {
   useEffect(() => {
     if (!expanded && !layersOpen) return;
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || guide.current?.open) return;
       if (layersOpen) setLayersOpen(false);
       else setExpanded(false);
     };
@@ -144,10 +153,10 @@ export function Tool() {
       setResult(next); setError(''); setWorking(false); map.current?.setResult(next);
     }).catch(e => {
       if (n !== revision.current) return;
-      setResult(null); setError(String(e?.message || e)); setWorking(false); map.current?.setResult(undefined);
+      setResult(null); setError(e instanceof AnalysisError ? e : String(e?.message || e)); setWorking(false); map.current?.setResult(undefined);
     }), 70);
     return () => window.clearTimeout(timer);
-  }, [input, mode, roadWidthError]);
+  }, [input, mode, roadWidthError, attempt]);
 
   useEffect(() => {
     if (result && view > 0 && !result.designs.some(d => d.variant === (view === 1 ? 'A' : 'B'))) {
@@ -288,16 +297,16 @@ export function Tool() {
     <div className="plot-picker" role="group" aria-label="Saved plots">{plots.map(f => <button key={f.properties.id} type="button" className={`plot-card ${saved === f.properties.id ? 'active' : ''}`} aria-pressed={saved === f.properties.id} onClick={() => selectPlot(f.properties.id)}><PlotPreview feature={f}/><span><b>{f.properties.label}</b><small>{f.properties.source?.includes('synthetic') ? 'Sample plot' : 'Mapped site'}</small></span></button>)}</div>
     <p className="context">{saved === 'drawn' ? 'Your drawing is an approximate boundary.' : isSynthetic ? 'This example uses an invented boundary.' : 'Noble Around Ari uses an approximate mapped boundary.'}</p>
     <label>Building type<select value="condominium" onChange={() => {}}><option value="condominium">Condominium</option><option value="office" disabled>Office</option><option value="hotel" disabled>Hotel</option></select></label><p className="context">Other types: rules not researched yet.</p>
-    <details className="reviewer-guide"><summary>Try this in 2 minutes</summary><ol><li>Pick Noble Around Ari and drag a corner.</li><li>Set road width to 4 m and read the result.</li><li>Draw a bow-tie to see the crossing-edge error.</li><li>Toggle setback footprint and road-height plane.</li><li>Read Known limits below the map.</li></ol></details>
     <label><T en="Road width assumption"/><select value={widths.some(x => x.value === input?.roadWidthM) ? input?.roadWidthM : 'custom'} onChange={e => e.target.value !== 'custom' && update({ roadWidthM: Number(e.target.value) })} disabled={!input}>
       {widths.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}<option value="custom" disabled>Custom width (edit below)</option>
     </select></label>
     <label><T en="Road width (m)"/><input type="number" min="0" max="80" step="0.5" value={roadWidthDraft} onChange={e => editRoadWidth(e.target.value)} aria-invalid={!!roadWidthError} disabled={!input}/></label>
     <label><T en="Condo units ≥ 60 m² (optional)"/><input type="number" min="0" value={input?.largeUnitCount ?? ''} onChange={e => update({ largeUnitCount: e.target.value === '' ? null : Number(e.target.value) })} disabled={!input}/></label>
-    <p className="note"><T en="Select frontage by plot edge, not by road name. One assumed right-of-way width applies to all selected edges until survey."/></p>
-    <p className="context">Ari zone ย.10-2 · FAR 8 · OSR 4% · geometry in EPSG:32647 metres.</p>
+    <p className="context">Leave the unit count blank if unsure. It helps estimate parking.</p>
+    <p className="context">Road width is an estimate shared by all selected sides. Check the full width between road boundaries.</p>
   </div></aside>
   <section className="stage">
+  <PlotGuide dialog={guide} loading={loading} canDraw={mapReady && mode === 'normal'} startDrawing={toggleDraw} firstPlot={saved === 'noble-around-ari' && mode === 'normal'}/>
   <div ref={mapShell} className={`map-shell mode-${mode}${expanded ? ' expanded' : ''}`} aria-label="Plot map" role="region">
     <div className="map-toolbar">
       {mode === 'normal' ? <div className="map-views" role="group" aria-label="Show on map">
@@ -348,7 +357,7 @@ export function Tool() {
     </div>
     <div className="map-dock" aria-label="Plot drawing guide" role="region">
       {mode === 'draw' ? <>
-        <p aria-live="polite">{corners === 0 ? 'Tap the map to place your first corner.' :
+        <p aria-live="polite">{corners === 0 ? 'Tap the map to place your first corner. You need at least 3.' :
           corners < 3 ? `${corners} of 3 corners. Tap the next corner.` :
           `${corners} corners. Add more or tap the green dot to close.`}</p>
         <div>
@@ -357,27 +366,30 @@ export function Tool() {
           <button type="button" onClick={cancelDraw}>Cancel</button>
         </div>
       </> : mode === 'edges' ? <>
-        <p aria-live="polite">{sides ? `${sides} road ${sides === 1 ? 'side' : 'sides'} in red. Tap again to remove.` : 'Tap the orange line where the plot meets a road.'}</p>
+        <p aria-live="polite">{sides ? `${sides} road ${sides === 1 ? 'side' : 'sides'} in red. Check the width across the road. Tap a red side to remove it.` : 'Tap the orange line where the plot meets a road.'}</p>
         <div>
           <label>Width (m)<input type="number" min="0" max="80" step="0.5" aria-label="Assumed road width in metres" value={roadWidthDraft} aria-invalid={!!roadWidthError} onChange={e => editRoadWidth(e.target.value)}/></label>
-          <button type="button" className="primary" onClick={toggleEdges} disabled={(!sides && !error) || !!roadWidthError}>{error && !roadWidthError ? 'Edit corners' : 'See results'}</button>
+          {retry || <button type="button" className="primary" onClick={toggleEdges} disabled={(!sides && !error) || !!roadWidthError}>{error && !roadWidthError ? 'Edit corners' : 'See results'}</button>}
           <button type="button" onClick={cancelDraw}>Cancel</button>
         </div>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{errorText}</p>}
       </> : <>
-        <p>{expanded && error ? error : active ? `${active.name} · ${active.heightM.toFixed(1)} m` :
+        <p>{expanded && error ? errorText : active ? `${active.name} · ${active.heightM.toFixed(1)} m` :
           result?.envelopeBasis === 'lower-unverified' ? 'Conservative envelope · UNVERIFIED' :
           'Tap buildings or streets for details. Drag red dots to edit.'}</p>
         <div className="compact-actions">
+          {expanded && retry}
           <button type="button" className="primary" onClick={toggleDraw} disabled={!mapReady}>Draw my plot</button>
           <button type="button" onClick={toggleEdges} disabled={!mapReady}>Mark road side</button>
         </div>
       </>}
+      <button className="guide-link" type="button" aria-haspopup="dialog" onClick={() => guide.current?.showModal()}>How to use</button>
     </div>
   </div>
   {mode === 'normal' && (result || error) && <div className={`quick-result ${error ? 'quick-result-error' : ''}`} role={error ? 'alert' : 'status'}>
-    <div><strong>{error ? 'This plot needs a change' : fitCount ? `${fitCount} ${fitCount === 1 ? 'design passes' : 'designs pass'} the modelled checks` : 'No fitting design on this plot'}</strong>
-      <p>{error || (result ? `${fmt(result.areaM2)} m² plot · Ari ย.10-2 · ${fitCount ? 'Review the designs and remaining assumptions below.' : `${result.blocker?.rule}: ${result.blocker?.change}`}` : '')}</p></div>
+    <div><strong>{analysisFailed ? 'Results unavailable' : roadWidthError ? 'Check the road width' : error ? 'This plot needs a change' : fitCount ? `${fitCount} ${fitCount === 1 ? 'design passes' : 'designs pass'} the modelled checks` : 'No fitting design on this plot'}</strong>
+      <p>{errorText || (result ? `${fmt(result.areaM2)} m² plot · Ari ย.10-2 · ${fitCount ? 'Review the designs and remaining assumptions below.' : `${result.blocker?.rule}: ${result.blocker?.change}`}` : '')}</p></div>
+    {!expanded && retry}
     {result && <a href="#study-results">Read full results <span aria-hidden="true">↓</span></a>}
   </div>}
   <section id="known-limits" className="known-limits" aria-labelledby="known-limits-title"><h2 id="known-limits-title"><T en="Known limits"/></h2><ul>
@@ -398,7 +410,11 @@ export function Tool() {
   {result ? <><div className="kpis"><div><b>{fmt(result.areaM2)} m²</b><T en="Plot area"/></div><div><b>{fmt(result.envelopeAreaM2)} m²</b>{result.envelopeBasis === 'lower-unverified' ? 'Indicative inset area' : <T en="Setback footprint"/>}</div><div><b>{(result.zoneFraction * 100).toFixed(1)}%</b><T en="Inside Ari zone"/></div><div><b>{result.roadEdges.length}</b><T en="Road-facing edges"/></div></div>
     {result.designs.length > 0 && <p className="context">Clause 53 frontage is an UNVERIFIED mapped-road proxy for both building classes. {result.designs[0].roadside.alternativeApplied ? 'The shown envelope uses the roadside alternative.' : 'The shown envelope uses a 12 m front-space study.'}</p>}
     {result.designs.some(d => d.classification.subjectToMR50 !== result.designs[0].classification.subjectToMR50) && <p className="context">Envelope view follows Concept {result.designs[0].variant}. The concepts use different setback classes.</p>}
-    <p className="explain"><T en="The 3D shell is the setback footprint cut by the road-height plane. FAR limits total floor area; OSR limits the open-space ratio. Neither is another roof plane."/></p>
+    <p className="explain">The envelope shows where a building could stand and how tall it could be. Floor area and open space can limit how much of it you can use. <button type="button" className="terms-link" aria-haspopup="dialog" onClick={() => {
+      guide.current?.showModal();
+      const terms = guide.current?.querySelector('details');
+      if (terms) { terms.open = true; terms.querySelector('summary')?.focus(); terms.scrollIntoView({block: 'start'}); }
+    }}>Explain FAR, OSR and other terms</button></p>
     <details className="site-notes"><summary><T en="Site assumptions and source notes"/></summary>{result.issues.map((issue, i) => <p key={`${i}-${issue}`}>{issue}</p>)}</details>
     <p className="context"><T en="Building class uses counted floor area, including assumed garage decks. Another deck can trigger the 10,000 m² extra-large threshold."/></p>
     {fitCount ? <p className="fit-headline">{fitCount} {fitCount === 1 ? 'design fits' : 'designs fit'} the modelled checks. Clause 53 frontage remains UNVERIFIED; site survey and review items remain.</p>

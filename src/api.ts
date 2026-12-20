@@ -1,5 +1,7 @@
 import type { GeometryResult, PlotInput, WorkerResponse } from './types';
 
+export class AnalysisError extends Error {}
+
 let worker: Worker | undefined;
 let nextRevision = 0;
 const pending = new Map<number, { resolve: (value: GeometryResult) => void; reject: (reason: Error) => void; requestedRevision: number }>();
@@ -14,10 +16,10 @@ function getWorker(): Worker {
     pending.delete(message.revision);
     if (message.error) call.reject(new Error(message.error));
     else if (message.result) call.resolve({ ...message.result, revision: call.requestedRevision });
-    else call.reject(new Error('Geometry worker returned no result.'));
+    else call.reject(new AnalysisError('Geometry worker returned no result.'));
   };
   worker.onerror = () => {
-    for (const call of pending.values()) call.reject(new Error('Geometry worker failed.'));
+    for (const call of pending.values()) call.reject(new AnalysisError('Geometry worker failed.'));
     pending.clear();
     worker?.terminate();
     worker = undefined;
