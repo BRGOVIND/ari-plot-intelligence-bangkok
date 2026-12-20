@@ -285,7 +285,7 @@ export function Tool() {
     <Checklist design={d} result={result}/>
   </article>);
 
-  return <main id="main" className="tool"><aside className={`panel ${mobileControlsOpen ? 'mobile-open' : ''}`}>
+  return <main id="main" className="tool"><aside className={`panel ${mobileControlsOpen ? 'mobile-open' : ''}`} aria-label="Plot controls" tabIndex={0}>
     <button type="button" className="mobile-panel-toggle" aria-expanded={mobileControlsOpen} aria-controls="plot-controls" onClick={() => setMobileControlsOpen(open => !open)}>Plot controls <span>{plots.find(f => f.properties.id === saved)?.properties.label || 'New plot'}</span></button>
     <div id="plot-controls" className="panel-inner"><div className="workspace-intro"><p className="workspace-eyebrow">Bangkok · Ari</p><h1>Study a plot</h1><p>Use a saved plot or draw your own boundary on the map.</p></div>
     {mode === 'normal' && <div className="row workspace-actions">

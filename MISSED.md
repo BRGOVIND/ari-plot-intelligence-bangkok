@@ -102,3 +102,4 @@ Append errors or omissions when discovered. Identify whether the user caught the
 - Emulated touch testing caught a premature finish after Undo and a quick tap in the same spot. The double-click handler now checks that the two most recent corners coincide on screen. I repeated the touch workflow and checked desktop double-click closure.
 - A blocked calculation worker told users to change a valid plot. A simulated worker download failure exposed this. Retry analysis restored the same 4,842 m² plot with both designs.
 - The landing page kept each letter in a clipped box after the animation. User screenshots showed cut-off descenders in the quote and the drawing card. Reproduced on the quote, then checked the fix against clipping ancestors and normal wrapping in both languages.
+- The sticky controls panel could be taller than the laptop viewport. A user screenshot showed the lower controls out of reach without moving the page.
