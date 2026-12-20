@@ -1,5 +1,6 @@
 // Thai drafts for native-speaker review. review=true flags wording needing review.
 export const glyphs=Array.from("กขคงจฉ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+export const thaiLabel="ไทย";
 export const translations: Record<string,{th:string;review:boolean}> = {
   "Tool": {
     "th": "เครื่องมือ",

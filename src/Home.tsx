@@ -21,7 +21,7 @@ const d=(i:number)=>({'--d':`${i*90}ms`}) as CSSProperties
 export function Home(){return <main id="main">
  <section className="hero"><Vid n={1} cls="hero-v"/><div className="hero-shade"/>
   <div className="hero-in">
-   <h1>{words.map((w,i)=><Fragment key={w}><span className="w"><i style={d(i)} className={i===4?'g':''}><T en={w} delay={words.slice(0,i).join(" ").length*30}/></i></span>{' '}</Fragment>)}</h1>
+   <h1>{words.map((w,i)=><Fragment key={w}><span className="w"><i style={d(i)} className={i===4?'g':''}><T en={w} delay={words.slice(0,i).join(" ").length*25}/></i></span>{' '}</Fragment>)}</h1>
    <p className="lede"><T en="Draw a plot. Get the planning rules, the volume you’re allowed to fill and two condo concepts, live in 3D."/></p>
    <div className="cta"><Link to="/tool" className="btn" onIntent={loadTool}><T en="Open the tool"/></Link><a href="#how" className="btn ghost"><T en="How it works"/></a></div></div>
   <div className="scrollcue" aria-hidden><i/></div></section>
