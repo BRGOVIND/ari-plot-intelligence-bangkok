@@ -1,15 +1,22 @@
 import {RollEnabled,T} from './T';
-import {useEffect,lazy,Suspense} from 'react'
+import {useEffect,useState,lazy,Suspense} from 'react'
 import {Link,usePath} from './router'
 import {Home} from './Home'
 import {loadTool,loadLegal} from './pages'
 const Tool=lazy(loadTool),Legal=lazy(loadLegal)
 const GH='https://github.com/BRGOVIND'
+type Theme='dark'|'light'
+function initialTheme():Theme{
+ try{const saved=localStorage.getItem('ari-theme');if(saved==='dark'||saved==='light')return saved}catch{/* Storage can be unavailable. */}
+ return matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'
+}
 function ToolLoading(){return <main className="tool tool-preload"><aside className="panel"><h1>Plot workspace</h1><p>Pick or draw a plot</p><p>Road width assumption</p></aside><section className="stage"><div className="map-shell"><div className="map map-loading-shell" role="status">Loading 3D map and local site data…</div></div></section></main>}
 function NotFound(){return <main className="nf"><div className="nf-n" aria-hidden>404</div>
  <h1><T en="This plot is off the map."/></h1>
  <p><T en="The page you asked for doesn’t exist or has moved."/></p><Link to="/" className="btn"><T en="Back to the start"/></Link></main>}
 export function App(){
+ const [theme,setTheme]=useState<Theme>(initialTheme)
+ useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('ari-theme',theme)}catch{/* Keep the current choice for this visit. */}},[theme])
  useEffect(()=>{const copy=(event:ClipboardEvent)=>{
   const selection=getSelection();if(!selection?.rangeCount)return;
   const fragment=selection.getRangeAt(0).cloneContents();
@@ -28,7 +35,7 @@ export function App(){
  const page=p==='/'?<Home/>:p==='/tool'?<Tool/>:p==='/legal'?<Legal/>:<NotFound/>
  return <RollEnabled.Provider value={p==='/'}><a className="skip" href="#main"><T en="Skip to content"/></a><div className="bar" aria-hidden/>
  <header className="nav"><Link to="/" className="logo"><svg width="26" height="26" viewBox="0 0 32 32"><path d="M6 26 16 6l10 20h-5l-5-10-5 10z" fill="currentColor"/></svg>Ari<span><T en="Plot Intelligence"/></span></Link>
-  <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}><T en="Tool"/></Link><a href="/#about"><T en="About"/></a><Link to="/legal" onIntent={loadLegal}><T en="Legal"/></Link></nav></header>
+  <nav aria-label="Main"><Link to="/tool" onIntent={loadTool}><T en="Tool"/></Link><a href="/#about"><T en="About"/></a><Link to="/legal" onIntent={loadLegal}><T en="Legal"/></Link><button type="button" className="theme-switch" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={`Switch to ${theme==='dark'?'light':'dark'} theme`} title={`Switch to ${theme==='dark'?'light':'dark'} theme`}><span aria-hidden="true">{theme==='dark'?'☀':'☾'}</span><span className="theme-switch-label">{theme==='dark'?'Light':'Dark'}</span></button></nav></header>
  <Suspense fallback={p==='/tool'?<ToolLoading/>:<div className="load" role="status" aria-label="Loading"/>}>{page}
  <footer className="foot"><div><b><T en="Ari Plot Intelligence"/></b><p><T en="A General Machines assignment build by BRGOVIND. Not affiliated with General Machines, Silicon Bricks or the Bangkok Metropolitan Administration."/></p></div>
   <div><a href="/tool#known-limits"><T en="Known limits"/></a><Link to="/legal"><T en="Privacy, terms and sources"/></Link><a href={GH} target="_blank" rel="noopener noreferrer">github.com/BRGOVIND</a></div></footer></Suspense></RollEnabled.Provider>}

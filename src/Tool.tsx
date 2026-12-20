@@ -70,6 +70,7 @@ export function Tool() {
   const [roadWidthDraft, setRoadWidthDraft] = useState('30');
   const [roadWidthError, setRoadWidthError] = useState('');
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
+  const [showMapGuide, setShowMapGuide] = useState(true);
   const [mapAttempt, setMapAttempt] = useState(0);
   const [mapFailure, setMapFailure] = useState(false);
   const drawBackup = useRef<{input: PlotInput; saved: string} | null>(null);
@@ -135,7 +136,8 @@ export function Tool() {
     setSaved(id); setMode('normal'); setView(0); setResult(null); setError('');
     map.current?.setMode('normal'); map.current?.setView(0); map.current?.setResult(undefined);
     map.current?.setInput(next, true); setInput(next);
-    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    setShowMapGuide(false);
+    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.parentElement?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }
   function update(patch: Partial<PlotInput>) {
     if (!input) return;
@@ -166,9 +168,10 @@ export function Tool() {
       largeUnitCount: input.largeUnitCount, sourceNote: 'User-drawn boundary and road width need survey.', zonePolygons: input.zonePolygons };
     ++revision.current;
     setSaved('drawn'); setMode('draw'); setView(0); setResult(null); setError(''); setWorking(false);
+    setShowMapGuide(false);
     map.current?.setMode('draw'); map.current?.setView(0); map.current?.setResult(undefined); map.current?.setInput(next);
     setInput(next);
-    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    if (phoneLayout()) { setMobileControlsOpen(false); root.current?.parentElement?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
   }
   function undoDraw() {
     if (mode !== 'draw' || !input?.coordinates.length) return;
@@ -186,7 +189,11 @@ export function Tool() {
     if (!input || mode === 'draw') return;
     const next = mode === 'edges' ? 'normal' : 'edges';
     setMode(next); map.current?.setMode(next);
-    if (next === 'edges' && phoneLayout()) { setMobileControlsOpen(false); root.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    if (next === 'edges' && phoneLayout()) { setMobileControlsOpen(false); root.current?.parentElement?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  }
+  function openPlotControls() {
+    setMobileControlsOpen(true);
+    requestAnimationFrame(() => document.getElementById('plot-controls')?.parentElement?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
   }
   function chooseView(next: MapView) { setView(next); map.current?.setView(next); }
   function toggleEnvelope(part: 'setback' | 'height') {
@@ -216,17 +223,18 @@ export function Tool() {
 
   return <main id="main" className="tool"><aside className={`panel ${mobileControlsOpen ? 'mobile-open' : ''}`}>
     <button type="button" className="mobile-panel-toggle" aria-expanded={mobileControlsOpen} aria-controls="plot-controls" onClick={() => setMobileControlsOpen(open => !open)}>Plot controls <span>{plots.find(f => f.properties.id === saved)?.properties.label || 'New plot'}</span></button>
-    <div id="plot-controls" className="panel-inner"><h1><T en="Plot workspace"/></h1>
-    <ol className="workspace-steps" aria-label="How to use the tool"><li className={!input || mode === 'draw' ? 'current' : ''}>Pick or draw</li><li className={mode === 'edges' || (input && !input.roadEdges.length && mode !== 'draw') ? 'current' : ''}>Mark road side</li><li className={mode === 'normal' && !!input?.roadEdges.length ? 'current' : ''}>Read results</li></ol>
-    <label>Building type<select value="condominium" onChange={() => {}}><option value="condominium">Condominium</option><option value="office" disabled>Office</option><option value="hotel" disabled>Hotel</option></select></label><p className="context">Other types unavailable: rules not researched for this type.</p>
-    <details className="reviewer-guide"><summary>Try this in 2 minutes</summary><ol><li>Pick Noble Around Ari and drag a corner.</li><li>Set road width to 4 m and read the result.</li><li>Draw a bow-tie to see the crossing-edge error.</li><li>Toggle setback footprint and road-height plane.</li><li>Read Known limits below the map.</li></ol></details>
+    <div id="plot-controls" className="panel-inner"><div className="workspace-intro"><p className="workspace-eyebrow">Bangkok · Ari</p><h1>Study a plot</h1><p>Use a saved plot or draw your own boundary on the map.</p></div>
+    <div className="row workspace-actions"><button className="btn" type="button" onClick={toggleDraw} disabled={!input || (mode === 'draw' && input.coordinates.length < 3)}>{mode === 'draw' ? 'Finish plot' : 'Draw my plot'}</button>
+      <button className={`btn ghost ${mode === 'edges' ? 'active' : ''}`} type="button" onClick={toggleEdges} disabled={!input || mode === 'draw'}>{mode === 'edges' ? 'Done picking' : 'Mark road side'}</button></div>
+    <ol className="workspace-steps" aria-label="How to use the tool"><li className={mode === 'draw' ? 'current' : ''}>Draw boundary</li><li className={mode === 'edges' || (input && !input.roadEdges.length && mode !== 'draw') ? 'current' : ''}>Mark road side</li><li className={mode === 'normal' && !!input?.roadEdges.length ? 'current' : ''}>Read results</li></ol>
+    <p className="section-label">Or try a saved plot</p>
     <div className="plot-picker" role="group" aria-label="Saved plots">{plots.map(f => <button key={f.properties.id} type="button" className={`plot-card ${saved === f.properties.id ? 'active' : ''}`} aria-pressed={saved === f.properties.id} onClick={() => selectPlot(f.properties.id)}><PlotPreview feature={f}/><span><b>{f.properties.label}</b><small>{f.properties.source?.includes('synthetic') ? `Stress test: ${String(f.properties.label).toLowerCase()}` : 'Real plot · mapped outline'}</small></span></button>)}</div>
     {saved === 'drawn' && <p className="context">New drawn plot · boundary needs survey</p>}
     <p className="context">{saved === 'drawn' ? 'User-drawn study site · boundary needs survey' : isSynthetic ? 'Synthetic geometry stress case · not a cadastral plot' : 'Real condo precedent · approximate mapped boundary'}</p>
-    <div className="row"><button className="btn ghost" type="button" onClick={toggleDraw} disabled={!input}>{mode === 'draw' ? 'Finish plot' : <T en="Draw plot"/>}</button>
-      <button className={`btn ghost ${mode === 'edges' ? 'active' : ''}`} type="button" onClick={toggleEdges} disabled={!input || mode === 'draw'}>{mode === 'edges' ? 'Done picking' : <T en="Pick road edges"/>}</button></div>
     {mode === 'draw' && <div className="draw-actions"><button type="button" onClick={undoDraw} disabled={!input?.coordinates.length}>Undo last corner</button><button type="button" onClick={cancelDraw}>Cancel drawing</button></div>}
-    <p className="mode-hint">{mode === 'draw' ? `${input?.coordinates.length || 0} corners placed. Tap to add; tap the first corner or Finish plot to close.` : mode === 'edges' ? `${input?.roadEdges.length || 0} road sides marked. Tap a plot boundary segment to change this.` : 'Drag a plot vertex to edit it. Analysis updates as you move.'}</p>
+    <p className="mode-hint">{mode === 'draw' ? `${input?.coordinates.length || 0} corners placed. Tap the map to add more.` : mode === 'edges' ? `${input?.roadEdges.length || 0} road sides marked. Tap a boundary segment to change this.` : 'Drag a red corner to change the plot. Results update when you stop.'}</p>
+    <label>Building type<select value="condominium" onChange={() => {}}><option value="condominium">Condominium</option><option value="office" disabled>Office</option><option value="hotel" disabled>Hotel</option></select></label><p className="context">Other types: rules not researched yet.</p>
+    <details className="reviewer-guide"><summary>Try this in 2 minutes</summary><ol><li>Pick Noble Around Ari and drag a corner.</li><li>Set road width to 4 m and read the result.</li><li>Draw a bow-tie to see the crossing-edge error.</li><li>Toggle setback footprint and road-height plane.</li><li>Read Known limits below the map.</li></ol></details>
     <label><T en="Road width assumption"/><select value={widths.some(x => x.value === input?.roadWidthM) ? input?.roadWidthM : 'custom'} onChange={e => e.target.value !== 'custom' && update({ roadWidthM: Number(e.target.value) })} disabled={!input}>
       {widths.map(x => <option key={x.value} value={x.value}>{x.label}</option>)}<option value="custom" disabled>Custom width (edit below)</option>
     </select></label>
@@ -235,8 +243,12 @@ export function Tool() {
     <p className="note"><T en="Select frontage by plot edge, not by road name. One assumed right-of-way width applies to all selected edges until survey."/></p>
     <p className="context">Ari zone ย.10-2 · FAR 8 · OSR 4% · geometry in EPSG:32647 metres.</p>
   </div></aside>
-  <section className="stage"><div className="map-shell"><div id="map-root" className="map" ref={root} aria-label="3D Ari plot feasibility map"/>
-    {mode === 'draw' && <div className="draw-map-hint">Tap to add corners · tap first corner, double-click, or Finish plot to close</div>}
+  <section className="stage"><div className={`map-shell mode-${mode}`}><div id="map-root" className="map" ref={root} aria-label="3D Ari plot feasibility map"/>
+    {(mode !== 'normal' || showMapGuide) && <div className="map-guide" role="region" aria-label="Plot drawing guide">
+      {mode === 'draw' ? <><strong>Draw the boundary</strong><p>Click or tap each corner on the map. Add at least three, then finish.</p><p className="map-guide-count">{input?.coordinates.length || 0} corners placed</p><div className="map-guide-actions"><button type="button" onClick={toggleDraw} disabled={(input?.coordinates.length || 0) < 3}>Finish plot</button><button type="button" onClick={undoDraw} disabled={!input?.coordinates.length}>Undo</button><button type="button" onClick={cancelDraw}>Cancel</button></div></>
+      : mode === 'edges' ? <><strong>Which side faces a road?</strong><p>Click or tap each plot boundary segment that touches a road. Selected sides turn red.</p><p className="map-guide-count">{input?.roadEdges.length || 0} sides selected</p><div className="map-guide-actions"><button type="button" onClick={toggleEdges}>See results</button><button type="button" onClick={openPlotControls}>Road width</button></div></>
+      : <><strong>Start with this example</strong><p>Drag a red corner to edit it, or draw your own plot.</p><div className="map-guide-actions"><button type="button" onClick={toggleDraw} disabled={!input}>Draw my plot</button><button type="button" onClick={openPlotControls}>Choose a plot</button><button type="button" className="map-guide-close" onClick={() => setShowMapGuide(false)} aria-label="Dismiss guide">×</button></div></>}
+    </div>}
     {loading && <div className="map-loading" role="status">Loading 3D map and local site data…</div>}
     {mapFailure && <div className="map-failure" role="alert"><p>The 3D map could not start on this device.</p><button type="button" onClick={() => setMapAttempt(n => n + 1)}>Retry map</button></div>}
     <div className="map-tools" role="group" aria-label="3D view">
@@ -252,6 +264,11 @@ export function Tool() {
     <div className="map-legend"><span><i className="swatch plot-swatch"/><T en="Plot"/></span><span><i className="swatch frontage-swatch"/><T en="Road edge"/></span><span><i className="swatch envelope-swatch"/>{result?.envelopeBasis === 'lower-unverified' ? 'Conservative envelope (UNVERIFIED)' : <T en="Allowed envelope (assumed road width)"/>}</span><span><i className="swatch official-swatch"/>ONEP height ({counts['onep-eia-height'] || 0})</span><span><i className="swatch tagged-swatch"/>OSM height ({counts['osm-height-tag'] || 0})</span><span><i className="swatch estimated-swatch"/>Estimated ({counts['estimated-from-osm-levels'] || 0})</span><span><i className="swatch unknown-swatch"/>Unknown · 9 m display only ({counts['unknown-9m-display-placeholder'] || 0})</span></div>
     <a className="map-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>
   </div>
+  {mode === 'normal' && (result || error) && <div className={`quick-result ${error ? 'quick-result-error' : ''}`} role={error ? 'alert' : 'status'}>
+    <div><strong>{error ? 'This plot needs a change' : fitCount ? `${fitCount} ${fitCount === 1 ? 'design passes' : 'designs pass'} the modelled checks` : 'No fitting design on this plot'}</strong>
+      <p>{error || (result ? `${fmt(result.areaM2)} m² plot · Ari ย.10-2 · ${fitCount ? 'Review the designs and remaining assumptions below.' : `${result.blocker?.rule}: ${result.blocker?.change}`}` : '')}</p></div>
+    {result && <a href="#study-results">Read full results <span aria-hidden="true">↓</span></a>}
+  </div>}
   <section id="known-limits" className="known-limits" aria-labelledby="known-limits-title"><h2 id="known-limits-title"><T en="Known limits"/></h2><ul>
     <li><T en="Condominiums only, in one zone: Ari ย.10-2."/></li>
     <li><T en="Road widths are assumed. No surveyed right-of-way; one width is shared by all selected edges."/></li>
@@ -265,9 +282,8 @@ export function Tool() {
     {result ? <><div className="budget-designs">{fittingDesigns.length ? fittingDesigns.map(d => <DesignBudget key={d.variant} design={d} siteArea={result.areaM2}/>) : <p>No fitting design to budget on this plot. FAR 8 allows up to {fmt(8 * result.areaM2)} m² counted GFA.</p>}</div><p className="budget-note">Counted GFA includes assumed garage decks. Modelled OSR deducts a software vehicle-area reserve; final floor accounting and landscape area need review.</p></> : <div className="budget-skeleton" aria-hidden="true"><i/><i/><i/></div>}</section>
   <p className="context">Study limits: condominium only; road widths and public road lines need survey; legal frontage and counted floor area remain UNVERIFIED.</p>
   {working && <p className="calc-status" role="status">Recomputing allowed envelope…</p>}
-  {error && <p className="alert" role="alert">{error}</p>}
   <RulesPanel/>
-  <div className={`result-region ${fitCount || (!result && !error) ? 'reserved' : ''}`}>
+  <div id="study-results" className={`result-region ${fitCount || (!result && !error) ? 'reserved' : ''}`}>
   {result ? <><div className="kpis"><div><b>{fmt(result.areaM2)} m²</b><T en="Plot area"/></div><div><b>{fmt(result.envelopeAreaM2)} m²</b>{result.envelopeBasis === 'lower-unverified' ? 'Indicative inset area' : <T en="Setback footprint"/>}</div><div><b>{(result.zoneFraction * 100).toFixed(1)}%</b><T en="Inside Ari zone"/></div><div><b>{result.roadEdges.length}</b><T en="Road-facing edges"/></div></div>
     {result.designs.length > 0 && <p className="context">Clause 53 frontage is an UNVERIFIED mapped-road proxy for both building classes. {result.designs[0].roadside.alternativeApplied ? 'The shown envelope uses the roadside alternative.' : 'The shown envelope uses a 12 m front-space study.'}</p>}
     {result.designs.some(d => d.classification.subjectToMR50 !== result.designs[0].classification.subjectToMR50) && <p className="context">Envelope view follows Concept {result.designs[0].variant}. The concepts use different setback classes.</p>}
